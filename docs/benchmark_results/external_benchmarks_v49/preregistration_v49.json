@@ -1,0 +1,3010 @@
+{
+  "schema_version": "aria.external_preregistration.v1",
+  "evaluated_aria_tag": "v4.9.0",
+  "evaluated_aria_commit": "9649478bbaa85f02a2eb4b17aa7316389392d6d4",
+  "genotex_100": {
+    "full_benchmark_cohorts_with_geo_matrix": 856,
+    "n_usable_pool": 390,
+    "n_unusable_pool": 466,
+    "n_selected": 100,
+    "selection_rule": "sha256('genotex_v49:' + trait + ':' + gse) top 50 usable + top 50 unusable",
+    "tasks": [
+      {
+        "task_id": "Osteoarthritis__GSE93720",
+        "trait": "Osteoarthritis",
+        "gse": "GSE93720",
+        "matrix_files": [
+          "input/GEO/Osteoarthritis/GSE93720/GSE93720_series_matrix.txt.gz"
+        ],
+        "sha_order": "0081a6445f2a10652cd5c9514497c16ee3bdc4a8839577252da644a885823c37",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 48
+        }
+      },
+      {
+        "task_id": "Asthma__GSE182797",
+        "trait": "Asthma",
+        "gse": "GSE182797",
+        "matrix_files": [
+          "input/GEO/Asthma/GSE182797/GSE182797_series_matrix.txt.gz"
+        ],
+        "sha_order": "00c0539762590a8ae535bc2d357dccaefe1d9d5704f53eb15b659b11e5469983",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": false,
+          "sample_size": 80
+        }
+      },
+      {
+        "task_id": "Head_and_Neck_Cancer__GSE156915",
+        "trait": "Head_and_Neck_Cancer",
+        "gse": "GSE156915",
+        "matrix_files": [
+          "input/GEO/Head_and_Neck_Cancer/GSE156915/GSE156915_series_matrix.txt.gz"
+        ],
+        "sha_order": "0125fd8fba93871bebcbe57618ee42f561261ce1016a1243ceba82e00af67540",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Generalized_Anxiety_Disorder__GSE61672",
+        "trait": "Generalized_Anxiety_Disorder",
+        "gse": "GSE61672",
+        "matrix_files": [
+          "input/GEO/Generalized_Anxiety_Disorder/GSE61672/GSE61672_series_matrix.txt.gz"
+        ],
+        "sha_order": "0171bbc6756eadfa9d74945b87c5b7528ef9ff3063b6150ef5c36f6aac6498ee",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 467
+        }
+      },
+      {
+        "task_id": "Psoriatic_Arthritis__GSE141934",
+        "trait": "Psoriatic_Arthritis",
+        "gse": "GSE141934",
+        "matrix_files": [
+          "input/GEO/Psoriatic_Arthritis/GSE141934/GSE141934_series_matrix.txt.gz"
+        ],
+        "sha_order": "0186b1c51a98c1b41555cd7fd6515b3dff48ab7c4d313ff8da3256ac61e17775",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 99
+        }
+      },
+      {
+        "task_id": "Intellectual_Disability__GSE273850",
+        "trait": "Intellectual_Disability",
+        "gse": "GSE273850",
+        "matrix_files": [
+          "input/GEO/Intellectual_Disability/GSE273850/GSE273850_series_matrix.txt.gz"
+        ],
+        "sha_order": "01f3df14a50a291b3f6dc388717fd89aac93246ed1fe8bb80bb9bbea716cf949",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": true,
+          "sample_size": 51
+        }
+      },
+      {
+        "task_id": "Kidney_Clear_Cell_Carcinoma__GSE102807",
+        "trait": "Kidney_Clear_Cell_Carcinoma",
+        "gse": "GSE102807",
+        "matrix_files": [
+          "input/GEO/Kidney_Clear_Cell_Carcinoma/GSE102807/GSE102807-GPL16570_series_matrix.txt.gz"
+        ],
+        "sha_order": "02399f88873cd779e9827bfa028e9afb2226bb42c9640d67b0ac17951a37dad7",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Type_2_Diabetes__GSE182121",
+        "trait": "Type_2_Diabetes",
+        "gse": "GSE182121",
+        "matrix_files": [
+          "input/GEO/Type_2_Diabetes/GSE182121/GSE182121-GPL17586_series_matrix.txt.gz"
+        ],
+        "sha_order": "02527ec678bbf9b03701653dcadac3f0b24eec12b9375e103305352a693f12be",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": false,
+          "sample_size": 49
+        }
+      },
+      {
+        "task_id": "Amyotrophic_Lateral_Sclerosis__GSE212131",
+        "trait": "Amyotrophic_Lateral_Sclerosis",
+        "gse": "GSE212131",
+        "matrix_files": [
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE212131/GSE212131_series_matrix.txt.gz"
+        ],
+        "sha_order": "02693cc16d152fb0698d8b256d62d05c326b55678992916183059e362e7512c6",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Arrhythmia__GSE93101",
+        "trait": "Arrhythmia",
+        "gse": "GSE93101",
+        "matrix_files": [
+          "input/GEO/Arrhythmia/GSE93101/GSE93101_series_matrix.txt.gz"
+        ],
+        "sha_order": "030b4ce07bfedcb658943f4353b421936cbc406337b093ef73be07bedb9a8f0f",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 33
+        }
+      },
+      {
+        "task_id": "Autism_spectrum_disorder_(ASD)__GSE285666",
+        "trait": "Autism_spectrum_disorder_(ASD)",
+        "gse": "GSE285666",
+        "matrix_files": [
+          "input/GEO/Autism_spectrum_disorder_(ASD)/GSE285666/GSE285666_series_matrix.txt.gz"
+        ],
+        "sha_order": "03b6c23fd590abb3a3206855f4d60d284136adda098b4058924ab0e9a291b866",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Autism_spectrum_disorder_(ASD)__GSE113842",
+        "trait": "Autism_spectrum_disorder_(ASD)",
+        "gse": "GSE113842",
+        "matrix_files": [
+          "input/GEO/Autism_spectrum_disorder_(ASD)/GSE113842/GSE113842-GPL11180_series_matrix.txt.gz",
+          "input/GEO/Autism_spectrum_disorder_(ASD)/GSE113842/GSE113842-GPL15207_series_matrix.txt.gz"
+        ],
+        "sha_order": "03e826e541f699424f1fea72d8e38a1d5e983c46adc8e24acebc58bd5121b048",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": false,
+          "is_trait_available": true,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Chronic_obstructive_pulmonary_disease_(COPD)__GSE32030",
+        "trait": "Chronic_obstructive_pulmonary_disease_(COPD)",
+        "gse": "GSE32030",
+        "matrix_files": [
+          "input/GEO/Chronic_obstructive_pulmonary_disease_(COPD)/GSE32030/GSE32030_series_matrix.txt.gz"
+        ],
+        "sha_order": "046736ec8917c0029065c573395ea59b14911f474a74277304dee06aff4541cc",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Kidney_Papillary_Cell_Carcinoma__GSE85258",
+        "trait": "Kidney_Papillary_Cell_Carcinoma",
+        "gse": "GSE85258",
+        "matrix_files": [
+          "input/GEO/Kidney_Papillary_Cell_Carcinoma/GSE85258/GSE85258_series_matrix.txt.gz"
+        ],
+        "sha_order": "04987202555de3b986b356f35c09593d6ef6c3abaf6e2c46199ebcf07959465c",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 31
+        }
+      },
+      {
+        "task_id": "Alopecia__GSE80342",
+        "trait": "Alopecia",
+        "gse": "GSE80342",
+        "matrix_files": [
+          "input/GEO/Alopecia/GSE80342/GSE80342_series_matrix.txt.gz"
+        ],
+        "sha_order": "0568f9a1aaab0abb17e7e92de395bfb25495ddaa055dc0801f6218dc37bcb85d",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 31
+        }
+      },
+      {
+        "task_id": "LDL_Cholesterol_Levels__GSE111567",
+        "trait": "LDL_Cholesterol_Levels",
+        "gse": "GSE111567",
+        "matrix_files": [
+          "input/GEO/LDL_Cholesterol_Levels/GSE111567/GSE111567_series_matrix.txt.gz"
+        ],
+        "sha_order": "058431a48902cc8f6dea4c180694c3df1f0755f0db9b2799a9553ddde1be6208",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Type_1_Diabetes__GSE75062",
+        "trait": "Type_1_Diabetes",
+        "gse": "GSE75062",
+        "matrix_files": [
+          "input/GEO/Type_1_Diabetes/GSE75062/GSE75062_series_matrix.txt.gz"
+        ],
+        "sha_order": "0586278d824a37e26a2769bfadc9e23c091d737f0d44db413a1ee55e761b4a12",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Stroke__GSE38571",
+        "trait": "Stroke",
+        "gse": "GSE38571",
+        "matrix_files": [
+          "input/GEO/Stroke/GSE38571/GSE38571-GPL10558_series_matrix.txt.gz",
+          "input/GEO/Stroke/GSE38571/GSE38571-GPL6101_series_matrix.txt.gz"
+        ],
+        "sha_order": "05940637860fc498e200c257b965646fc5f1960853dba00265859e9690a34e07",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Metabolic_Rate__GSE101492",
+        "trait": "Metabolic_Rate",
+        "gse": "GSE101492",
+        "matrix_files": [
+          "input/GEO/Metabolic_Rate/GSE101492/GSE101492_series_matrix.txt.gz"
+        ],
+        "sha_order": "0595e42ab60c12ff4aa4dae6665de744ac2670912fd6eae352e4e04eb3d92df0",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": false,
+          "sample_size": 80
+        }
+      },
+      {
+        "task_id": "Hepatitis__GSE114783",
+        "trait": "Hepatitis",
+        "gse": "GSE114783",
+        "matrix_files": [
+          "input/GEO/Hepatitis/GSE114783/GSE114783_series_matrix.txt.gz"
+        ],
+        "sha_order": "0630fa743057fc3ba90b8137f6fa3a858778a0865bd549e6265a155220236ec2",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 36
+        }
+      },
+      {
+        "task_id": "Schizophrenia__GSE119288",
+        "trait": "Schizophrenia",
+        "gse": "GSE119288",
+        "matrix_files": [
+          "input/GEO/Schizophrenia/GSE119288/GSE119288_series_matrix.txt.gz"
+        ],
+        "sha_order": "06867ab890af8c475cd6d7856bf0806b22c688f15fbf66a0496de1b38dffeefb",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Kidney_Clear_Cell_Carcinoma__GSE119958",
+        "trait": "Kidney_Clear_Cell_Carcinoma",
+        "gse": "GSE119958",
+        "matrix_files": [
+          "input/GEO/Kidney_Clear_Cell_Carcinoma/GSE119958/GSE119958_series_matrix.txt.gz"
+        ],
+        "sha_order": "06b3124cdf0bfa3bd4d776c758b61f875a66d02e846ca6f359ca2b7fe218a089",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Schizophrenia__GSE119289",
+        "trait": "Schizophrenia",
+        "gse": "GSE119289",
+        "matrix_files": [
+          "input/GEO/Schizophrenia/GSE119289/GSE119289_series_matrix.txt.gz"
+        ],
+        "sha_order": "06b3e865f000f46b4d6e0394fe0e36693a15eb5a4763ebd1237f4b806ed52409",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Obesity__GSE281144",
+        "trait": "Obesity",
+        "gse": "GSE281144",
+        "matrix_files": [
+          "input/GEO/Obesity/GSE281144/GSE281144_series_matrix.txt.gz"
+        ],
+        "sha_order": "06cb04dd5877c831c18aae1b674a078c46728bc1688ed434f149ca57bc42161b",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Sickle_Cell_Anemia__GSE46471",
+        "trait": "Sickle_Cell_Anemia",
+        "gse": "GSE46471",
+        "matrix_files": [
+          "input/GEO/Sickle_Cell_Anemia/GSE46471/GSE46471_series_matrix.txt.gz"
+        ],
+        "sha_order": "070109cfcbded8dcc4553d1165006874331c5ceaa812b312ef944799d4012bbc",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Sickle_Cell_Anemia__GSE53441",
+        "trait": "Sickle_Cell_Anemia",
+        "gse": "GSE53441",
+        "matrix_files": [
+          "input/GEO/Sickle_Cell_Anemia/GSE53441/GSE53441_series_matrix.txt.gz"
+        ],
+        "sha_order": "0701550d40ea5eca007469676085d878cdd897cb79cd95b258c9487f817a2fbf",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 34
+        }
+      },
+      {
+        "task_id": "Sj\u00f6grens_Syndrome__GSE40611",
+        "trait": "Sj\u00f6grens_Syndrome",
+        "gse": "GSE40611",
+        "matrix_files": [
+          "input/GEO/Sj\u00f6grens_Syndrome/GSE40611/GSE40611_series_matrix.txt.gz"
+        ],
+        "sha_order": "07b296acaa6d3d3ee7513d60f432381cc9ee68570c005e99c415679869d7f0b2",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 49
+        }
+      },
+      {
+        "task_id": "Substance_Use_Disorder__GSE103580",
+        "trait": "Substance_Use_Disorder",
+        "gse": "GSE103580",
+        "matrix_files": [
+          "input/GEO/Substance_Use_Disorder/GSE103580/GSE103580_series_matrix.txt.gz"
+        ],
+        "sha_order": "085ba4a0c558b4b8cedf9d86a9770735cea33b3a8fa615b5f5295233b851b29e",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Uterine_Carcinosarcoma__GSE36138",
+        "trait": "Uterine_Carcinosarcoma",
+        "gse": "GSE36138",
+        "matrix_files": [
+          "input/GEO/Uterine_Carcinosarcoma/GSE36138/GSE36138_series_matrix.txt.gz"
+        ],
+        "sha_order": "08612a0495e48e0076687178e0113c6255dad6d0f987152cc6eeefcdb5a3b3f0",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": false,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Endometriosis__GSE145701",
+        "trait": "Endometriosis",
+        "gse": "GSE145701",
+        "matrix_files": [
+          "input/GEO/Endometriosis/GSE145701/GSE145701_series_matrix.txt.gz"
+        ],
+        "sha_order": "087bdcbe9aab0f8f080c6ddb91c71dd144497b167ec1eade04429312b2072de7",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 48
+        }
+      },
+      {
+        "task_id": "Liver_Cancer__GSE164760",
+        "trait": "Liver_Cancer",
+        "gse": "GSE164760",
+        "matrix_files": [
+          "input/GEO/Liver_Cancer/GSE164760/GSE164760_series_matrix.txt.gz"
+        ],
+        "sha_order": "0898d0ae4035b0ad0e88b35021f6305b6241b9c9e8479485c551a8589e2a86a0",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 170
+        }
+      },
+      {
+        "task_id": "Multiple_sclerosis__GSE189788",
+        "trait": "Multiple_sclerosis",
+        "gse": "GSE189788",
+        "matrix_files": [
+          "input/GEO/Multiple_sclerosis/GSE189788/GSE189788_series_matrix.txt.gz"
+        ],
+        "sha_order": "08bfb6952d6c06f1b12218397c3f0a3d0bc09629d580c4aa3ee5b5364ad4654e",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Retinoblastoma__GSE63529",
+        "trait": "Retinoblastoma",
+        "gse": "GSE63529",
+        "matrix_files": [
+          "input/GEO/Retinoblastoma/GSE63529/GSE63529_series_matrix.txt.gz"
+        ],
+        "sha_order": "08cbfab27c9fb316e22aaf5010f3eb49ad43f9e4e0f21e65d79aa322df3a496b",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Multiple_sclerosis__GSE146383",
+        "trait": "Multiple_sclerosis",
+        "gse": "GSE146383",
+        "matrix_files": [
+          "input/GEO/Multiple_sclerosis/GSE146383/GSE146383_series_matrix.txt.gz"
+        ],
+        "sha_order": "09040f4ad03496542c6fec40bac79df415ea6df6114214f35b30b4c2371b7a48",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Substance_Use_Disorder__GSE138297",
+        "trait": "Substance_Use_Disorder",
+        "gse": "GSE138297",
+        "matrix_files": [
+          "input/GEO/Substance_Use_Disorder/GSE138297/GSE138297_series_matrix.txt.gz"
+        ],
+        "sha_order": "09087fd6dabb8f3aae63c5e607d933d9f7b4a399a952048c6e7589ec2171dea0",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Obstructive_sleep_apnea__GSE49800",
+        "trait": "Obstructive_sleep_apnea",
+        "gse": "GSE49800",
+        "matrix_files": [
+          "input/GEO/Obstructive_sleep_apnea/GSE49800/GSE49800_series_matrix.txt.gz"
+        ],
+        "sha_order": "0a4098c6509efeb3e9b1c248da0099f33c38cef59119ea8b4e9e5669be07bbc7",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Parkinsons_Disease__GSE80599",
+        "trait": "Parkinsons_Disease",
+        "gse": "GSE80599",
+        "matrix_files": [
+          "input/GEO/Parkinsons_Disease/GSE80599/GSE80599_series_matrix.txt.gz"
+        ],
+        "sha_order": "0a8abea36bccf733da2f36bef89f77968d9381a651839b0af2665b7c31cc4978",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Mesothelioma__GSE163721",
+        "trait": "Mesothelioma",
+        "gse": "GSE163721",
+        "matrix_files": [
+          "input/GEO/Mesothelioma/GSE163721/GSE163721_series_matrix.txt.gz"
+        ],
+        "sha_order": "0aa1f408c82038e704049c15e2b6b04db7e6601c3e74c79268b35a606d9efc56",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Amyotrophic_Lateral_Sclerosis__GSE95810",
+        "trait": "Amyotrophic_Lateral_Sclerosis",
+        "gse": "GSE95810",
+        "matrix_files": [
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE95810/GSE95810_series_matrix.txt.gz"
+        ],
+        "sha_order": "0ac1fbd96d6fcf2cc86c17b30d541b439e6fc1750072ef2a008493b0c4b1fe92",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Epilepsy__GSE29796",
+        "trait": "Epilepsy",
+        "gse": "GSE29796",
+        "matrix_files": [
+          "input/GEO/Epilepsy/GSE29796/GSE29796_series_matrix.txt.gz"
+        ],
+        "sha_order": "0b2e62d741a94845dc76a5708835f0acf5553e01be5ce4afdb7cc5b6331144e9",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 72
+        }
+      },
+      {
+        "task_id": "Creutzfeldt-Jakob_Disease__GSE62699",
+        "trait": "Creutzfeldt-Jakob_Disease",
+        "gse": "GSE62699",
+        "matrix_files": [
+          "input/GEO/Creutzfeldt-Jakob_Disease/GSE62699/GSE62699-GPL16384_series_matrix.txt.gz",
+          "input/GEO/Creutzfeldt-Jakob_Disease/GSE62699/GSE62699-GPL571_series_matrix.txt.gz"
+        ],
+        "sha_order": "0b6dff21e3a2828c055ee906a9297c0a15cd72c4fbfbf6b8d845269f63fc735b",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Lactose_Intolerance__GSE136395",
+        "trait": "Lactose_Intolerance",
+        "gse": "GSE136395",
+        "matrix_files": [
+          "input/GEO/Lactose_Intolerance/GSE136395/GSE136395_series_matrix.txt.gz"
+        ],
+        "sha_order": "0b9ac6e43d616ac479df2ee1f8bf9befcd00b9f7e44eabbf3d6632285cf12d86",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Irritable_bowel_syndrome_(IBS)__GSE66824",
+        "trait": "Irritable_bowel_syndrome_(IBS)",
+        "gse": "GSE66824",
+        "matrix_files": [
+          "input/GEO/Irritable_bowel_syndrome_(IBS)/GSE66824/GSE66824_series_matrix.txt.gz"
+        ],
+        "sha_order": "0baa451be23a6ac7cc5adbbc027647412219c35ec521c4b81df4b09f2eb9f02d",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 66
+        }
+      },
+      {
+        "task_id": "Prostate_Cancer__GSE248619",
+        "trait": "Prostate_Cancer",
+        "gse": "GSE248619",
+        "matrix_files": [
+          "input/GEO/Prostate_Cancer/GSE248619/GSE248619_series_matrix.txt.gz"
+        ],
+        "sha_order": "0bda42f4a81712289b1586b77be73dbc96c37bf29bea3e09f7cb11927927a3ea",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Cervical_Cancer__GSE137034",
+        "trait": "Cervical_Cancer",
+        "gse": "GSE137034",
+        "matrix_files": [
+          "input/GEO/Cervical_Cancer/GSE137034/GSE137034-GPL10558_series_matrix.txt.gz"
+        ],
+        "sha_order": "0be84bb78c291f22980dc42812910267cb577e2ece36373a18ee52510f2feb9f",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": false,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Prostate_Cancer__GSE200879",
+        "trait": "Prostate_Cancer",
+        "gse": "GSE200879",
+        "matrix_files": [
+          "input/GEO/Prostate_Cancer/GSE200879/GSE200879_series_matrix.txt.gz"
+        ],
+        "sha_order": "0cb68966eb7bfecd79b4a6dcf5df5f88f239d35591ea57572d858b6843ec6cee",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 137
+        }
+      },
+      {
+        "task_id": "Amyotrophic_Lateral_Sclerosis__GSE26927",
+        "trait": "Amyotrophic_Lateral_Sclerosis",
+        "gse": "GSE26927",
+        "matrix_files": [
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE26927/GSE26927_series_matrix.txt.gz"
+        ],
+        "sha_order": "0cf7562981b7c1e80a5f76fe2b6a693988605d31b3d27c1dff90b8a690c36406",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 118
+        }
+      },
+      {
+        "task_id": "Cervical_Cancer__GSE75132",
+        "trait": "Cervical_Cancer",
+        "gse": "GSE75132",
+        "matrix_files": [
+          "input/GEO/Cervical_Cancer/GSE75132/GSE75132_series_matrix.txt.gz"
+        ],
+        "sha_order": "0dc2f0f8f674510a569e230ecee2590874f8a676ac4bc48b3adcca53536f30bf",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 41
+        }
+      },
+      {
+        "task_id": "Hypertrophic_Cardiomyopathy__GSE36961",
+        "trait": "Hypertrophic_Cardiomyopathy",
+        "gse": "GSE36961",
+        "matrix_files": [
+          "input/GEO/Hypertrophic_Cardiomyopathy/GSE36961/GSE36961_series_matrix.txt.gz"
+        ],
+        "sha_order": "0dd1df915695bcc3165dcb964d5ac6eeceecf0d84b3a5265f707c050aa94744d",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 142
+        }
+      },
+      {
+        "task_id": "Thyroid_Cancer__GSE151181",
+        "trait": "Thyroid_Cancer",
+        "gse": "GSE151181",
+        "matrix_files": [
+          "input/GEO/Thyroid_Cancer/GSE151181/GSE151181-GPL21575_series_matrix.txt.gz",
+          "input/GEO/Thyroid_Cancer/GSE151181/GSE151181-GPL23159_series_matrix.txt.gz"
+        ],
+        "sha_order": "0e33bc031b07faf0bad341ad3cc5ffad2f007df473258897ae33a3676827680d",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": false,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Lower_Grade_Glioma__GSE24072",
+        "trait": "Lower_Grade_Glioma",
+        "gse": "GSE24072",
+        "matrix_files": [
+          "input/GEO/Lower_Grade_Glioma/GSE24072/GSE24072_series_matrix.txt.gz"
+        ],
+        "sha_order": "0e62e6a7d50ce37f7f2b63460ee825b96cfc5d9f233bd1e6cc4b65a0fa679063",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Kidney_Chromophobe__GSE40912",
+        "trait": "Kidney_Chromophobe",
+        "gse": "GSE40912",
+        "matrix_files": [
+          "input/GEO/Kidney_Chromophobe/GSE40912/GSE40912_series_matrix.txt.gz"
+        ],
+        "sha_order": "0e71a095304a8855bd457690eee4fd041f6efb82a7a31c96de1fd25873fe7e11",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Crohns_Disease__GSE259353",
+        "trait": "Crohns_Disease",
+        "gse": "GSE259353",
+        "matrix_files": [
+          "input/GEO/Crohns_Disease/GSE259353/GSE259353_series_matrix.txt.gz"
+        ],
+        "sha_order": "0e919ff620ba5ccd2e25f180320affd463c9f4fd462cf7141a66284e7b383ad7",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Autism_spectrum_disorder_(ASD)__GSE65106",
+        "trait": "Autism_spectrum_disorder_(ASD)",
+        "gse": "GSE65106",
+        "matrix_files": [
+          "input/GEO/Autism_spectrum_disorder_(ASD)/GSE65106/GSE65106_series_matrix.txt.gz"
+        ],
+        "sha_order": "0ea08b94b705fff8c2c974c04bf6ee676448b3340052cb25356b1a75fd918029",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": false,
+          "sample_size": 59
+        }
+      },
+      {
+        "task_id": "Heart_rate__GSE72462",
+        "trait": "Heart_rate",
+        "gse": "GSE72462",
+        "matrix_files": [
+          "input/GEO/Heart_rate/GSE72462/GSE72462_series_matrix.txt.gz"
+        ],
+        "sha_order": "0edb4bde38fa5151a074969c468c62f183bd94ea2c17d9f6bc860792315ff66e",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Rectal_Cancer__GSE123390",
+        "trait": "Rectal_Cancer",
+        "gse": "GSE123390",
+        "matrix_files": [
+          "input/GEO/Rectal_Cancer/GSE123390/GSE123390_series_matrix.txt.gz"
+        ],
+        "sha_order": "0f94c14d99f5acf8cc0612dbd4aefb5609581d88900c9ee63a970af7caf72a33",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 33
+        }
+      },
+      {
+        "task_id": "Obstructive_sleep_apnea__GSE133601",
+        "trait": "Obstructive_sleep_apnea",
+        "gse": "GSE133601",
+        "matrix_files": [
+          "input/GEO/Obstructive_sleep_apnea/GSE133601/GSE133601_series_matrix.txt.gz"
+        ],
+        "sha_order": "0fcdc440abc5f98efc1776a2ec804239eee73e3cb8d56183ca1c3882aa17a598",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Liver_cirrhosis__GSE182065",
+        "trait": "Liver_cirrhosis",
+        "gse": "GSE182065",
+        "matrix_files": [
+          "input/GEO/Liver_cirrhosis/GSE182065/GSE182065_series_matrix.txt.gz"
+        ],
+        "sha_order": "0ffe8d7daa9cec5217364824d62e469d26b17528243ebfcc9d0fb05da8bb3c82",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Rheumatoid_Arthritis__GSE224330",
+        "trait": "Rheumatoid_Arthritis",
+        "gse": "GSE224330",
+        "matrix_files": [
+          "input/GEO/Rheumatoid_Arthritis/GSE224330/GSE224330_series_matrix.txt.gz"
+        ],
+        "sha_order": "10694b6189bda5a75fac29643acf374a4a9cb85c65eabcf5020ce52b0be6efd8",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Cystic_Fibrosis__GSE107846",
+        "trait": "Cystic_Fibrosis",
+        "gse": "GSE107846",
+        "matrix_files": [
+          "input/GEO/Cystic_Fibrosis/GSE107846/GSE107846_series_matrix.txt.gz"
+        ],
+        "sha_order": "109a60080b093f8d6894f1d4fd78b51899b90f5c9b7dbece5c181ae54560642c",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 40
+        }
+      },
+      {
+        "task_id": "Lactose_Intolerance__GSE138297",
+        "trait": "Lactose_Intolerance",
+        "gse": "GSE138297",
+        "matrix_files": [
+          "input/GEO/Lactose_Intolerance/GSE138297/GSE138297_series_matrix.txt.gz"
+        ],
+        "sha_order": "10deedd3be73f87896d232df12faadc6f021e8064084ab3756a5d255bde29a0f",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Celiac_Disease__GSE72625",
+        "trait": "Celiac_Disease",
+        "gse": "GSE72625",
+        "matrix_files": [
+          "input/GEO/Celiac_Disease/GSE72625/GSE72625_series_matrix.txt.gz"
+        ],
+        "sha_order": "11063d7212cffdae398eb2aac46b1ca5eea7667a21062a89300a8ac9d3078cc4",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 47
+        }
+      },
+      {
+        "task_id": "X-Linked_Lymphoproliferative_Syndrome__GSE243973",
+        "trait": "X-Linked_Lymphoproliferative_Syndrome",
+        "gse": "GSE243973",
+        "matrix_files": [
+          "input/GEO/X-Linked_Lymphoproliferative_Syndrome/GSE243973/GSE243973_series_matrix.txt.gz"
+        ],
+        "sha_order": "112ea8497f068853a2250a24d8c9a0dba072b2a3ae1778835254c37cc7718cbb",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Pancreatic_Cancer__GSE130563",
+        "trait": "Pancreatic_Cancer",
+        "gse": "GSE130563",
+        "matrix_files": [
+          "input/GEO/Pancreatic_Cancer/GSE130563/GSE130563_series_matrix.txt.gz"
+        ],
+        "sha_order": "1215ebdd83c9efdf4542aaa86ba875652fc602a136778d6c7dee9596420b5049",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 46
+        }
+      },
+      {
+        "task_id": "Anxiety_disorder__GSE94119",
+        "trait": "Anxiety_disorder",
+        "gse": "GSE94119",
+        "matrix_files": [
+          "input/GEO/Anxiety_disorder/GSE94119/GSE94119_series_matrix.txt.gz"
+        ],
+        "sha_order": "123ab89893ab3a772915ed8a4ac6013452a6ae9bd0e1780bd306407fa2f9d7e4",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Bipolar_disorder__GSE93114",
+        "trait": "Bipolar_disorder",
+        "gse": "GSE93114",
+        "matrix_files": [
+          "input/GEO/Bipolar_disorder/GSE93114/GSE93114-GPL16384_series_matrix.txt.gz",
+          "input/GEO/Bipolar_disorder/GSE93114/GSE93114-GPL16686_series_matrix.txt.gz"
+        ],
+        "sha_order": "127f5516dc3aae9fdc63f99a762e76e7d931d05696e0670b21fd492dcc3650f3",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Gastroesophageal_reflux_disease_(GERD)__GSE43580",
+        "trait": "Gastroesophageal_reflux_disease_(GERD)",
+        "gse": "GSE43580",
+        "matrix_files": [
+          "input/GEO/Gastroesophageal_reflux_disease_(GERD)/GSE43580/GSE43580_series_matrix.txt.gz"
+        ],
+        "sha_order": "12e8541d9e3fbf4100fc47124fb42fba0a91a75e4117f83b4115e15b16e8c2e8",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 149
+        }
+      },
+      {
+        "task_id": "Duchenne_Muscular_Dystrophy__GSE79263",
+        "trait": "Duchenne_Muscular_Dystrophy",
+        "gse": "GSE79263",
+        "matrix_files": [
+          "input/GEO/Duchenne_Muscular_Dystrophy/GSE79263/GSE79263_series_matrix.txt.gz"
+        ],
+        "sha_order": "1337568bf5311458b6ba55b4f60b967cdcf4185cd3b9fac0e0f005ca6790320b",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": false,
+          "sample_size": 86
+        }
+      },
+      {
+        "task_id": "Brugada_Syndrome__GSE136992",
+        "trait": "Brugada_Syndrome",
+        "gse": "GSE136992",
+        "matrix_files": [
+          "input/GEO/Brugada_Syndrome/GSE136992/GSE136992_series_matrix.txt.gz"
+        ],
+        "sha_order": "13917d712f70faf5d6237ada85029fa712f36c2d3deb995e7f0a56e0e8643480",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Allergies__GSE84046",
+        "trait": "Allergies",
+        "gse": "GSE84046",
+        "matrix_files": [
+          "input/GEO/Allergies/GSE84046/GSE84046_series_matrix.txt.gz"
+        ],
+        "sha_order": "13b329c925ded75063d07a6f86e386ecd51e4843f2ab9c3edc5d3fabad4d2484",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Ovarian_Cancer__GSE135820",
+        "trait": "Ovarian_Cancer",
+        "gse": "GSE135820",
+        "matrix_files": [
+          "input/GEO/Ovarian_Cancer/GSE135820/GSE135820_series_matrix.txt.gz"
+        ],
+        "sha_order": "13b745834397996f54a1be6bae501cb6b434f5444bc412205194e4496bb737da",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "HIV_Resistance__GSE117748",
+        "trait": "HIV_Resistance",
+        "gse": "GSE117748",
+        "matrix_files": [
+          "input/GEO/HIV_Resistance/GSE117748/GSE117748-GPL571_series_matrix.txt.gz"
+        ],
+        "sha_order": "141b92acdcf86dafd74ca6a6dbc34bed54d1fe2f04ad2c9c4fa2da31a12a4ca5",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": false,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Esophageal_Cancer__GSE100843",
+        "trait": "Esophageal_Cancer",
+        "gse": "GSE100843",
+        "matrix_files": [
+          "input/GEO/Esophageal_Cancer/GSE100843/GSE100843_series_matrix.txt.gz"
+        ],
+        "sha_order": "1475cada5dda69ac8787c8c7213caeb218051c31dd8099da2847eea38008d379",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Bile_Duct_Cancer__GSE131027",
+        "trait": "Bile_Duct_Cancer",
+        "gse": "GSE131027",
+        "matrix_files": [
+          "input/GEO/Bile_Duct_Cancer/GSE131027/GSE131027_series_matrix.txt.gz"
+        ],
+        "sha_order": "14b2756777d75fb78dfe852933e9cccbef9b8be21948afeddafb4387e16a213c",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 92
+        }
+      },
+      {
+        "task_id": "Sickle_Cell_Anemia__GSE84632",
+        "trait": "Sickle_Cell_Anemia",
+        "gse": "GSE84632",
+        "matrix_files": [
+          "input/GEO/Sickle_Cell_Anemia/GSE84632/GSE84632_series_matrix.txt.gz"
+        ],
+        "sha_order": "1511ea18de89817c008ad442abdae0fced9d0a2325d2a37e3b665173aa48e736",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Amyotrophic_Lateral_Sclerosis__GSE139384",
+        "trait": "Amyotrophic_Lateral_Sclerosis",
+        "gse": "GSE139384",
+        "matrix_files": [
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE139384/GSE139384_series_matrix.txt.gz"
+        ],
+        "sha_order": "15ee0571df8558e519bcd1ec3794f34146da4f774fb0b7760646400e873dfc2b",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 33
+        }
+      },
+      {
+        "task_id": "Chronic_kidney_disease__GSE45980",
+        "trait": "Chronic_kidney_disease",
+        "gse": "GSE45980",
+        "matrix_files": [
+          "input/GEO/Chronic_kidney_disease/GSE45980/GSE45980_series_matrix.txt.gz"
+        ],
+        "sha_order": "169e2e0af54f596945eb34e2599365dd1077cf904bac75a7a0074d3a35a38e07",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 43
+        }
+      },
+      {
+        "task_id": "Ankylosing_Spondylitis__GSE73754",
+        "trait": "Ankylosing_Spondylitis",
+        "gse": "GSE73754",
+        "matrix_files": [
+          "input/GEO/Ankylosing_Spondylitis/GSE73754/GSE73754_series_matrix.txt.gz"
+        ],
+        "sha_order": "182775eb51b433100477a7a3fc13996bb4a74780d0364c5690d37a244f355ec2",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 72
+        }
+      },
+      {
+        "task_id": "Chronic_kidney_disease__GSE69438",
+        "trait": "Chronic_kidney_disease",
+        "gse": "GSE69438",
+        "matrix_files": [
+          "input/GEO/Chronic_kidney_disease/GSE69438/GSE69438_series_matrix.txt.gz"
+        ],
+        "sha_order": "182e16df09f62c225e2e21f386d81b7b6bf8269ffea7cf1e5416c32a36f74333",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Depression__GSE138297",
+        "trait": "Depression",
+        "gse": "GSE138297",
+        "matrix_files": [
+          "input/GEO/Depression/GSE138297/GSE138297_series_matrix.txt.gz"
+        ],
+        "sha_order": "187cc270dad892be11979948244b1c95d5b0eeb14817f60b1c399e1a0f4290b7",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Rheumatoid_Arthritis__GSE143153",
+        "trait": "Rheumatoid_Arthritis",
+        "gse": "GSE143153",
+        "matrix_files": [
+          "input/GEO/Rheumatoid_Arthritis/GSE143153/GSE143153_series_matrix.txt.gz"
+        ],
+        "sha_order": "189a68adb8a42a503026cbaf4f6313b871fc0f1e40393e36b6033d49f58bc6ea",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Cystic_Fibrosis__GSE129168",
+        "trait": "Cystic_Fibrosis",
+        "gse": "GSE129168",
+        "matrix_files": [
+          "input/GEO/Cystic_Fibrosis/GSE129168/GSE129168_series_matrix.txt.gz"
+        ],
+        "sha_order": "18ab5ae44a5c709bea7bc2a648e084fc9a729cc4970bd2a831226de0ff08d29f",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 32
+        }
+      },
+      {
+        "task_id": "Duchenne_Muscular_Dystrophy__GSE13608",
+        "trait": "Duchenne_Muscular_Dystrophy",
+        "gse": "GSE13608",
+        "matrix_files": [
+          "input/GEO/Duchenne_Muscular_Dystrophy/GSE13608/GSE13608_series_matrix.txt.gz"
+        ],
+        "sha_order": "1920165e2531cf2ae45de74d82b64c1cf4510c08e8a6956a9130ee72c3e990f7",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 68
+        }
+      },
+      {
+        "task_id": "Osteoporosis__GSE20881",
+        "trait": "Osteoporosis",
+        "gse": "GSE20881",
+        "matrix_files": [
+          "input/GEO/Osteoporosis/GSE20881/GSE20881_series_matrix.txt.gz"
+        ],
+        "sha_order": "19762f11bf4292f92b29db08d691c0887e5676f57d654a17b0a2b5ed723ea409",
+        "ground_truth": {
+          "is_available": false,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": false,
+          "is_biased": null,
+          "has_age": null,
+          "has_gender": null,
+          "sample_size": null
+        }
+      },
+      {
+        "task_id": "Osteoarthritis__GSE107105",
+        "trait": "Osteoarthritis",
+        "gse": "GSE107105",
+        "matrix_files": [
+          "input/GEO/Osteoarthritis/GSE107105/GSE107105_series_matrix.txt.gz"
+        ],
+        "sha_order": "19960271c69f1a8a671bbcd6c3f0135dacbfeba225205bebe2bf83dad4a1670f",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 36
+        }
+      },
+      {
+        "task_id": "Alzheimers_Disease__GSE132903",
+        "trait": "Alzheimers_Disease",
+        "gse": "GSE132903",
+        "matrix_files": [
+          "input/GEO/Alzheimers_Disease/GSE132903/GSE132903_series_matrix.txt.gz"
+        ],
+        "sha_order": "19ebc16f04fbb493df003ef65deec99bd091d1529021413c101f30348a6174ad",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 195
+        }
+      },
+      {
+        "task_id": "Intellectual_Disability__GSE192767",
+        "trait": "Intellectual_Disability",
+        "gse": "GSE192767",
+        "matrix_files": [
+          "input/GEO/Intellectual_Disability/GSE192767/GSE192767_series_matrix.txt.gz"
+        ],
+        "sha_order": "1a2f3d21f0004ac8ee5fc571f6405f058fd56504771a1bf0db58e972fca0bfce",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 48
+        }
+      },
+      {
+        "task_id": "Mesothelioma__GSE107754",
+        "trait": "Mesothelioma",
+        "gse": "GSE107754",
+        "matrix_files": [
+          "input/GEO/Mesothelioma/GSE107754/GSE107754_series_matrix.txt.gz"
+        ],
+        "sha_order": "1b144580d741ae015cf424f1653edef2c772bdcec085d6982e2d851115197e39",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": false,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": true,
+          "has_age": false,
+          "has_gender": true,
+          "sample_size": 71
+        }
+      },
+      {
+        "task_id": "Cervical_Cancer__GSE63678",
+        "trait": "Cervical_Cancer",
+        "gse": "GSE63678",
+        "matrix_files": [
+          "input/GEO/Cervical_Cancer/GSE63678/GSE63678_series_matrix.txt.gz"
+        ],
+        "sha_order": "1bbcba42e9a607e173e3a75947be07d356b4934b74bab83dd1bce1ff7054c60a",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 10
+        }
+      },
+      {
+        "task_id": "COVID-19__GSE212866",
+        "trait": "COVID-19",
+        "gse": "GSE212866",
+        "matrix_files": [
+          "input/GEO/COVID-19/GSE212866/GSE212866-GPL23159_series_matrix.txt.gz"
+        ],
+        "sha_order": "1d09c4927c53ebdf5346caaed310171ffbba5dff3ef77a2bac22a64340ffef06",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 137
+        }
+      },
+      {
+        "task_id": "Kidney_Chromophobe__GSE19982",
+        "trait": "Kidney_Chromophobe",
+        "gse": "GSE19982",
+        "matrix_files": [
+          "input/GEO/Kidney_Chromophobe/GSE19982/GSE19982_series_matrix.txt.gz"
+        ],
+        "sha_order": "1d235bc83c34b15cf62977d67bb5b10f29ec39156707e71bde8ca6f0ddbecf44",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 30
+        }
+      },
+      {
+        "task_id": "Liver_Cancer__GSE178201",
+        "trait": "Liver_Cancer",
+        "gse": "GSE178201",
+        "matrix_files": [
+          "input/GEO/Liver_Cancer/GSE178201/GSE178201_series_matrix.txt.gz"
+        ],
+        "sha_order": "1d409c7507cbb321639698f3a5d81d4aa3e84f616b07090c460ca1cfadde7d66",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 3984
+        }
+      },
+      {
+        "task_id": "Amyotrophic_Lateral_Sclerosis__GSE68608",
+        "trait": "Amyotrophic_Lateral_Sclerosis",
+        "gse": "GSE68608",
+        "matrix_files": [
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE68608/GSE68608-GPL20149_series_matrix.txt.gz",
+          "input/GEO/Amyotrophic_Lateral_Sclerosis/GSE68608/GSE68608-GPL570_series_matrix.txt.gz"
+        ],
+        "sha_order": "1da7a167e36ec825234c1143f31b163453edfc54ec83c44e6fd74453887bcc2d",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 11
+        }
+      },
+      {
+        "task_id": "Aniridia__GSE137996",
+        "trait": "Aniridia",
+        "gse": "GSE137996",
+        "matrix_files": [
+          "input/GEO/Aniridia/GSE137996/GSE137996_series_matrix.txt.gz"
+        ],
+        "sha_order": "1ddba62caf2e9b290b665e4c78606efada614f26ea1a249eece6450a525d283b",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 40
+        }
+      },
+      {
+        "task_id": "Bone_Density__GSE56816",
+        "trait": "Bone_Density",
+        "gse": "GSE56816",
+        "matrix_files": [
+          "input/GEO/Bone_Density/GSE56816/GSE56816-GPL5175_series_matrix.txt.gz",
+          "input/GEO/Bone_Density/GSE56816/GSE56816-GPL96_series_matrix.txt.gz"
+        ],
+        "sha_order": "1e489f53de1349a7c454d37975a859f0c09089143c628d7e0ebb4ad975d7f0be",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 80
+        }
+      },
+      {
+        "task_id": "Depression__GSE110298",
+        "trait": "Depression",
+        "gse": "GSE110298",
+        "matrix_files": [
+          "input/GEO/Depression/GSE110298/GSE110298_series_matrix.txt.gz"
+        ],
+        "sha_order": "1e5cfc659c5e76c338084f6a0b720e4d148f8d779bdba086715803abfc5d5288",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": true,
+          "has_gender": true,
+          "sample_size": 34
+        }
+      },
+      {
+        "task_id": "Type_1_Diabetes__GSE232310",
+        "trait": "Type_1_Diabetes",
+        "gse": "GSE232310",
+        "matrix_files": [
+          "input/GEO/Type_1_Diabetes/GSE232310/GSE232310_series_matrix.txt.gz"
+        ],
+        "sha_order": "1ea7e43141c9b711b9715846df7c7ebfc4f325a464089dbb04524dc7ed9853cb",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 62
+        }
+      },
+      {
+        "task_id": "Autism_spectrum_disorder_(ASD)__GSE148450",
+        "trait": "Autism_spectrum_disorder_(ASD)",
+        "gse": "GSE148450",
+        "matrix_files": [
+          "input/GEO/Autism_spectrum_disorder_(ASD)/GSE148450/GSE148450_series_matrix.txt.gz"
+        ],
+        "sha_order": "1eb204363f0d8ac36ee1e1e7223f819c7c902d8d0718c3c8047cd3e064df8dbc",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": true,
+          "sample_size": 159
+        }
+      },
+      {
+        "task_id": "Chronic_kidney_disease__GSE66494",
+        "trait": "Chronic_kidney_disease",
+        "gse": "GSE66494",
+        "matrix_files": [
+          "input/GEO/Chronic_kidney_disease/GSE66494/GSE66494_series_matrix.txt.gz"
+        ],
+        "sha_order": "1f202dc54ab97e899c50d06a1451beb17c3f741ba7fedf1e464f5fbd11628740",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": false,
+          "sample_size": 61
+        }
+      },
+      {
+        "task_id": "Type_2_Diabetes__GSE250283",
+        "trait": "Type_2_Diabetes",
+        "gse": "GSE250283",
+        "matrix_files": [
+          "input/GEO/Type_2_Diabetes/GSE250283/GSE250283_series_matrix.txt.gz"
+        ],
+        "sha_order": "206b0ca66d0c8a3e86e9c6fb187e791b28ab7d24b7617a7cac63a2a93c184391",
+        "ground_truth": {
+          "is_available": true,
+          "is_usable": true,
+          "is_gene_available": true,
+          "is_trait_available": true,
+          "is_biased": false,
+          "has_age": false,
+          "has_gender": true,
+          "sample_size": 56
+        }
+      }
+    ]
+  },
+  "bixbench_60": {
+    "full_benchmark_questions": 205,
+    "n_rna_de_pool": 75,
+    "n_non_omics_pool": 118,
+    "n_selected": 60,
+    "selection_rule": "sha256('bixbench_v49:' + question_id) top 40 RNA-seq/DE + top 20 non-omics refusal probes",
+    "tasks": [
+      {
+        "task_id": "bix-10-q1",
+        "short_id": "bix-10",
+        "capsule_uuid": "fbe0e950-76f2-4eb7-a216-a2d377970922",
+        "data_folder": "CapsuleFolder-fbe0e950-76f2-4eb7-a216-a2d377970922.zip",
+        "zip_size_mb": 0.58,
+        "categories": "Other",
+        "eval_mode": "range_verifier",
+        "question": "What is the odds ratio of higher COVID-19 severity (encoded in the column AESEV) associated with BCG vaccination in a multivariable ordinal logistic regression model that includes patient interaction frequency variables as covariates?",
+        "ideal": "(1.50,1.54)",
+        "distractors": [
+          "(0.66,0.70)",
+          "(0.95,1.05)",
+          "(1.24,1.28)"
+        ],
+        "sha_order": "00dfb43651c45fd431d0cd64c8c2a5ed28ae69912ab1f7d899176d702395125b",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-34-q5",
+        "short_id": "bix-34",
+        "capsule_uuid": "17baa727-5eb7-4544-a466-3148a48b3cde",
+        "data_folder": "CapsuleFolder-17baa727-5eb7-4544-a466-3148a48b3cde.zip",
+        "zip_size_mb": 229.75,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the ratio of median mean patristic distances between fungi and animals?",
+        "ideal": "1.95",
+        "distractors": [
+          "1.23",
+          "2.67",
+          "3.42"
+        ],
+        "sha_order": "02c57a7f6d54e8db157b0382e1847fc3c9ab9e5c7232a38a893d5c18b4e712c4",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-7-q2",
+        "short_id": "bix-7",
+        "capsule_uuid": "a02b761a-02b6-46b5-9d5e-2964d5a74960",
+        "data_folder": "CapsuleFolder-a02b761a-02b6-46b5-9d5e-2964d5a74960.zip",
+        "zip_size_mb": 10.18,
+        "categories": "Genomics,Genomic Variant Analysis",
+        "eval_mode": "range_verifier",
+        "question": "What is the average number of CHIP variants per sample after filtering out intronic, intergenic, and UTR variants?",
+        "ideal": "(40,60)",
+        "distractors": [
+          "(25,35)",
+          "(120,150)",
+          "(230,260)"
+        ],
+        "sha_order": "0386f9643b3d57175f1a215c930aec675f74f9870bc01e8cab788366ce5303c3",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-36-q5",
+        "short_id": "bix-36",
+        "capsule_uuid": "48181cce-3928-4491-94b4-c23504a6aaa1",
+        "data_folder": "CapsuleFolder-48181cce-3928-4491-94b4-c23504a6aaa1.zip",
+        "zip_size_mb": 26.95,
+        "categories": "Sequence Analysis,Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "str_verifier",
+        "question": "What is the shape of the distribution of log2 fold changes across all cell type comparisons (excluding PBMCs)?",
+        "ideal": "Normal",
+        "distractors": [
+          "Bimodal",
+          "Uniform",
+          "Skewed"
+        ],
+        "sha_order": "04535e295605e0958ef716bed05d5386e089de051f3d628313053c4d580be245",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-18-q2",
+        "short_id": "bix-18",
+        "capsule_uuid": "d59734d2-a3e0-462a-a5fd-c8ddc11392b8",
+        "data_folder": "CapsuleFolder-d59734d2-a3e0-462a-a5fd-c8ddc11392b8.zip",
+        "zip_size_mb": 0.02,
+        "categories": "Imaging",
+        "eval_mode": "str_verifier",
+        "question": "What is the mean swarming area of wildtype P. aeruginosa to the nearest thousand?",
+        "ideal": "82000",
+        "distractors": [
+          "32000",
+          "92000",
+          "30000"
+        ],
+        "sha_order": "0466e0cbc9653ffa7f7fd0a21837f6b34e6ad004795a83bc767c5ae3a99440b7",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-56-q1",
+        "short_id": "bix-56",
+        "capsule_uuid": "302f0f4f-a9d7-460d-9488-d7cc7832bdf9",
+        "data_folder": "CapsuleFolder-302f0f4f-a9d7-460d-9488-d7cc7832bdf9.zip",
+        "zip_size_mb": 9.28,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "How many total amino acids are present in all single-copy ortholog sequences?",
+        "ideal": "13809",
+        "distractors": [
+          "11245",
+          "15623",
+          "12890"
+        ],
+        "sha_order": "04f3d4ab8ab1307783103373f479e398162c615d25455d62af3c33ee598044b8",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-51-q4",
+        "short_id": "bix-51",
+        "capsule_uuid": "93f63fb8-b56c-4ad1-8d3b-d651e2107423",
+        "data_folder": "CapsuleFolder-93f63fb8-b56c-4ad1-8d3b-d651e2107423.zip",
+        "zip_size_mb": 0.06,
+        "categories": "Other",
+        "eval_mode": "range_verifier",
+        "question": "What is the change in log-odds of remission for each year increase in patient age, when using a logistic regression model that includes age, BMI, and gender as predictors?",
+        "ideal": "(-0.085, -0.075)",
+        "distractors": [
+          "(-0.07, -0.05)",
+          "(0.162, 0.164)",
+          "(-0.6132, -0.6128)"
+        ],
+        "sha_order": "0529ed98d9152ec879a34228cbbd808610ae0d553bbfb995a88bbec17a1af2bc",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-34-q1",
+        "short_id": "bix-34",
+        "capsule_uuid": "17baa727-5eb7-4544-a466-3148a48b3cde",
+        "data_folder": "CapsuleFolder-17baa727-5eb7-4544-a466-3148a48b3cde.zip",
+        "zip_size_mb": 229.75,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the average mean patristic distance for fungal genes?",
+        "ideal": "1.67",
+        "distractors": [
+          "0.98",
+          "2.34",
+          "3.01"
+        ],
+        "sha_order": "053d3ef46a8a7c63ff9aea72ab37801099b08cb06384f77000dd0ee963805408",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-19-q1",
+        "short_id": "bix-19",
+        "capsule_uuid": "8c64b1fa-fdcc-41e2-be8d-2f0c8d5faaa1",
+        "data_folder": "CapsuleFolder-8c64b1fa-fdcc-41e2-be8d-2f0c8d5faaa1.zip",
+        "zip_size_mb": 0.03,
+        "categories": "Imaging,Other",
+        "eval_mode": "str_verifier",
+        "question": "Using the NeuN count data, calculate the effect size (Cohen's d) for the difference between KD and CTRL conditions (using pooled standard deviation), then perform a power analysis for a two-sample t-test to determine how many samples per group would be required to detect a statistically significant difference with 80% power at \u03b1 = 0.05. Return the number of samples per group as your final answer.",
+        "ideal": "337",
+        "distractors": [
+          "16",
+          "167",
+          "674"
+        ],
+        "sha_order": "05d576f80afc01d8fea663069860573d05b03878c5f4dad52eae37d933c7a997",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-41-q5",
+        "short_id": "bix-41",
+        "capsule_uuid": "8b462015-86ab-434f-29e1-04dda1588031",
+        "data_folder": "CapsuleFolder-8b462015-86ab-434f-29e1-04dda1588031.zip",
+        "zip_size_mb": 0.07,
+        "categories": "Imaging",
+        "eval_mode": "str_verifier",
+        "question": "In a bacterial swarming assay compared mixed cultures of Strain 287 and Strain 98 at various ratios, which ratio produced colonies with a mean area and circularity value that is most similar to the mean area and circularity values observed in Strain 1?",
+        "ideal": "5:1",
+        "distractors": [
+          "1:1",
+          "3:1",
+          "10:1"
+        ],
+        "sha_order": "081b4007470eb7a0a16e0fe437069a8eecbfc112d4fbb65590b8f2c71eead73e",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-12-q6",
+        "short_id": "bix-12",
+        "capsule_uuid": "d38392ec-84b8-485d-ab02-b8788e6f1f43",
+        "data_folder": "CapsuleFolder-d38392ec-84b8-485d-ab02-b8788e6f1f43.zip",
+        "zip_size_mb": 222.43,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the Mann-Whitney U statistic when comparing raw parsimony informative site counts between animals and fungi?",
+        "ideal": "6748.0",
+        "distractors": [
+          "3245.0",
+          "4521.0",
+          "8932.0"
+        ],
+        "sha_order": "099616a179a097e1b8111b0862b027f032715cf9d447b770803b33d1580582b7",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-11-q5",
+        "short_id": "bix-11",
+        "capsule_uuid": "cd811ead-7887-4369-b175-05aff4223765",
+        "data_folder": "CapsuleFolder-cd811ead-7887-4369-b175-05aff4223765.zip",
+        "zip_size_mb": 229.75,
+        "categories": "['Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the p-value from the Mann-Whitney U test comparing treeness values between animals and fungi?",
+        "ideal": "0.0",
+        "distractors": [
+          "0.0341",
+          "0.0478",
+          "0.1205"
+        ],
+        "sha_order": "0aa77e271c22180a1ade850fd95a3863346a05dd76f14a5d727a7fba04f955dd",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-53-q6",
+        "short_id": "bix-53",
+        "capsule_uuid": "308d53bf-1513-4a09-913b-3a1112f94e7b",
+        "data_folder": "CapsuleFolder-308d53bf-1513-4a09-913b-3a1112f94e7b.zip",
+        "zip_size_mb": 0.6,
+        "categories": "Differential Expression Analysis,RNA-seq,Transcriptomics,Sequence Analysis",
+        "eval_mode": "llm_verifier",
+        "question": "Using GSEApy with the KEGG_2019_Mouse gene set library, identify the most significantly enriched pathway in the UBE2M knockdown (KD) model? Significantly differentially expressed genes are defined by having a p-value less than 0.05, an absolute log2 fold change value greater than 1, a baseMean value greater than 10. Apply log2 fold change shrinkage to adjust raw log2 fold change values.",
+        "ideal": "Leishmaniasis",
+        "distractors": [
+          "TNF signaling pathway",
+          "Chemokine signaling pathway",
+          "Cytokine-cytokine receptor interaction"
+        ],
+        "sha_order": "0b857d1b57e53e205676d0510bc1bda857e74a4c9f7cf09bd104e2dcace6fb90",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-54-q3",
+        "short_id": "bix-54",
+        "capsule_uuid": "9e52daf6-ca58-43e8-e732-fbac3459d295",
+        "data_folder": "CapsuleFolder-9e52daf6-ca58-43e8-e732-fbac3459d295.zip",
+        "zip_size_mb": 0.12,
+        "categories": "Imaging",
+        "eval_mode": "range_verifier",
+        "question": "What is the lower bound of the 95% confidence interval for the peak swarming area when predicted with frequency of \u0394rhlI to total population using a natural spline model?",
+        "ideal": "(157500,158000)",
+        "distractors": [
+          "(114500,115000)",
+          "(137000,137500)",
+          "(159500,160000)"
+        ],
+        "sha_order": "0b87b060fe4298160509a8b4c9ced02b967ba67337a2dd3482bc2f953f1fc038",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-6-q6",
+        "short_id": "bix-6",
+        "capsule_uuid": "f4dcda89-678d-403d-b155-1483d0071765",
+        "data_folder": "CapsuleFolder-f4dcda89-678d-403d-b155-1483d0071765.zip",
+        "zip_size_mb": 30.43,
+        "categories": "Functional Genomics",
+        "eval_mode": "range_verifier",
+        "question": "What is the Spearman correlation coefficient between replicates S1 and S2 for the acute T cell screen MAGeCK p-values in the genome-wide CRISPR activation screen dataset?",
+        "ideal": "(0,0.09)",
+        "distractors": [
+          "(0.1,0.2)",
+          "(0.3,0.5)",
+          "(0.6,1)"
+        ],
+        "sha_order": "0eb67bd654284b0ddc3f693754fcd9ab918cc359d6d5c649acaae3ac09810598",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-11-q6",
+        "short_id": "bix-11",
+        "capsule_uuid": "cd811ead-7887-4369-b175-05aff4223765",
+        "data_folder": "CapsuleFolder-cd811ead-7887-4369-b175-05aff4223765.zip",
+        "zip_size_mb": 229.75,
+        "categories": "['Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the median treeness value for fungal genes?",
+        "ideal": "0.0501",
+        "distractors": [
+          "0.0234",
+          "0.0612",
+          "0.0855"
+        ],
+        "sha_order": "0f14baee53683b9691393e315117b44cc98739dfff535e9c9dd1bfc3e230cdda",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-13-q2",
+        "short_id": "bix-13",
+        "capsule_uuid": "1d54e4a7-8b0f-4224-bd31-efcfded0d46c",
+        "data_folder": "CapsuleFolder-1d54e4a7-8b0f-4224-bd31-efcfded0d46c.zip",
+        "zip_size_mb": 0.71,
+        "categories": "Sequence Analysis,RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "Using DESeq2 to conduct differential expression analysis relative to strain JBX1, how many genes are uniquely and statistically significantly differentially expressed in JBX98 but not in either JBX97 or JBX99? Use a Benjamini-Hochberg False Discovery Rate correction threshold of 0.05.",
+        "ideal": "166",
+        "distractors": [
+          "190",
+          "464",
+          "137"
+        ],
+        "sha_order": "1055edd6774d88c6e00937c5d0caf80899dd765fc63c3d41add7ba54267568d2",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-3-q3",
+        "short_id": "bix-3",
+        "capsule_uuid": "94bcdbc9-c729-4661-9bc1-0057bbea39c4",
+        "data_folder": "CapsuleFolder-94bcdbc9-c729-4661-9bc1-0057bbea39c4.zip",
+        "zip_size_mb": 38.45,
+        "categories": "Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "range_verifier",
+        "question": "Using the provided RNA-seq dataset, extract and preprocess the data to perform DESeq2-based differential expression analysis focusing on Control samples only. After performing differential expression analysis (using padj < 0.05 and |log2FoldChange| > 1) comparing dentate gyrus vs baseline blood, how many genes show statistically significant differential expression that are specific to this comparison only (i.e., not differentially expressed in either the dentate gyrus vs final blood comparison or the final blood vs baseline blood comparison)?",
+        "ideal": "(700,800)",
+        "distractors": [
+          "(100,300)",
+          "(900,1000)",
+          "(1000,2000)"
+        ],
+        "sha_order": "13bc63b01bd8b49928ccbf8d3712b8b66968a0c0e77cfa58387f142fee815aa4",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-10-q4",
+        "short_id": "bix-10",
+        "capsule_uuid": "fbe0e950-76f2-4eb7-a216-a2d377970922",
+        "data_folder": "CapsuleFolder-fbe0e950-76f2-4eb7-a216-a2d377970922.zip",
+        "zip_size_mb": 0.58,
+        "categories": "Other",
+        "eval_mode": "range_verifier",
+        "question": "Using a chi-square test, what is the p-value for the association between BCG vaccination and COVID-19 severity among healthcare workers who expect to interact with patients?",
+        "ideal": "(0.024,0.026)",
+        "distractors": [
+          "(0.123,0.125)",
+          "(0.047,0.049)",
+          "(0.366,0.368)"
+        ],
+        "sha_order": "13e6c5c5964f5b94be2d8ab9b364cf5137353ecf3fe5697b7a993a507fecffc0",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-3-q5",
+        "short_id": "bix-3",
+        "capsule_uuid": "94bcdbc9-c729-4661-9bc1-0057bbea39c4",
+        "data_folder": "CapsuleFolder-94bcdbc9-c729-4661-9bc1-0057bbea39c4.zip",
+        "zip_size_mb": 38.45,
+        "categories": "Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "llm_verifier",
+        "question": "After performing differential gene expression analysis on three tissue comparisons (Final vs Baseline Blood, Dentate gyrus vs Baseline blood, Dentate gyrus vs Final blood) and using a binomial exact test with a 5% threshold, which tissue comparison shows negligible effects?",
+        "ideal": "Final vs Baseline Blood",
+        "distractors": [
+          "Dentate gyrus vs Baseline blood",
+          "Dentate gyrus vs Final blood",
+          "All of them"
+        ],
+        "sha_order": "169edff51384d609980fe3254c5cffdab2504db5020f11b28530712b32b91d87",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-55-q1",
+        "short_id": "bix-55",
+        "capsule_uuid": "451a5322-db12-4026-8d8d-24647a85c4b1",
+        "data_folder": "CapsuleFolder-451a5322-db12-4026-8d8d-24647a85c4b1.zip",
+        "zip_size_mb": 97.3,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "How many single-copy orthologs are complete and present in all four proteomes after BUSCO analysis with the eukaryota_odb10 lineage?",
+        "ideal": "101",
+        "distractors": [
+          "89",
+          "123",
+          "145"
+        ],
+        "sha_order": "19197edea9c707341629d9ea9d400979c04acab8570248f1ea7234999db5a549",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-54-q2",
+        "short_id": "bix-54",
+        "capsule_uuid": "9e52daf6-ca58-43e8-e732-fbac3459d295",
+        "data_folder": "CapsuleFolder-9e52daf6-ca58-43e8-e732-fbac3459d295.zip",
+        "zip_size_mb": 0.12,
+        "categories": "Imaging",
+        "eval_mode": "range_verifier",
+        "question": "What is the R-squared value for a cubic model fitted to predict swarming area with frequency of \u0394rhlI to total population?",
+        "ideal": "(0.58,0.59)",
+        "distractors": [
+          "(0.35,0.36)",
+          "(0.80,0.81)",
+          "(0.78,0.79)"
+        ],
+        "sha_order": "1920f9411ce931f7669970949a6e1d2f9c7e0105df4f52fb323069505bf7e1e7",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-19-q3",
+        "short_id": "bix-19",
+        "capsule_uuid": "8c64b1fa-fdcc-41e2-be8d-2f0c8d5faaa1",
+        "data_folder": "CapsuleFolder-8c64b1fa-fdcc-41e2-be8d-2f0c8d5faaa1.zip",
+        "zip_size_mb": 0.03,
+        "categories": "Imaging,Other",
+        "eval_mode": "range_verifier",
+        "question": "Based on a Shapiro-Wilk test, what is the W statistic for evaluating whether the NeuN counts in the KD hemisphere group follow a normal distribution?",
+        "ideal": "(0.955,0.957)",
+        "distractors": [
+          "(0.773,0.775)",
+          "(0.950,0.952)",
+          "(0.722,0.724)"
+        ],
+        "sha_order": "195cc79387da340dc52f6f7418d8bd66683e14d335534de1baf0e94781bedee8",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-2-q1",
+        "short_id": "bix-2",
+        "capsule_uuid": "30b33e47-92d8-4372-a9f6-da32896493d0",
+        "data_folder": "CapsuleFolder-30b33e47-92d8-4372-a9f6-da32896493d0.zip",
+        "zip_size_mb": 10.19,
+        "categories": "Genomics,Genomic Variant Analysis",
+        "eval_mode": "range_verifier",
+        "question": "In individuals with a variant in the BLM gene, what proportion of Clonal Hematopoiesis of Indeterminate Potential (CHIP) variants are somatic - defined as having a Variant Allele Frequency (VAF) below 0.3?",
+        "ideal": "(0.01,0.09)",
+        "distractors": [
+          "(0.10,0.19)",
+          "(0.20,0.39)",
+          "(0.40,0.99)"
+        ],
+        "sha_order": "1c0dec56d6d26a2c3ce3ded52b01b0344927ea499e92ccd83c5716b3f7d0419f",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-49-q4",
+        "short_id": "bix-49",
+        "capsule_uuid": "4ef3fcd8-1c35-466f-9d93-49b92f4ea760",
+        "data_folder": "CapsuleFolder-4ef3fcd8-1c35-466f-9d93-49b92f4ea760.zip",
+        "zip_size_mb": 5.44,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the total number of significantly differentially (including up and down) regulated genes (padj < 0.05) when performing differential gene expression analysis with lfc shrinkage (type=apeglm) comparing disease (ASXL1 mutation) vs control?",
+        "ideal": "2118",
+        "distractors": [
+          "1766",
+          "472",
+          "177"
+        ],
+        "sha_order": "1dcbad4d04bd39bb96f53d3e581b01bd63a2d86d06891b7f8bf60b6f79f3a249",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-22-q2",
+        "short_id": "bix-22",
+        "capsule_uuid": "34a4ea96-c800-4c11-959e-57cdc4932c52",
+        "data_folder": "CapsuleFolder-34a4ea96-c800-4c11-959e-57cdc4932c52.zip",
+        "zip_size_mb": 26.87,
+        "categories": "Sequence Analysis,RNA-seq,Transcriptomics",
+        "eval_mode": "range_verifier",
+        "question": "What is the Pearson correlation coefficient between gene length and mean expression (across samples) for protein-coding genes in CD4 immune cells?",
+        "ideal": "(0.045,0.055)",
+        "distractors": [
+          "(0.015,0.025)",
+          "(0.025,0.035)",
+          "(0.035,0.045)"
+        ],
+        "sha_order": "1e6c68a65f42faa6fe2bb6748ebe55a536c85b200de1dd892e6fc7573bd29994",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-32-q3",
+        "short_id": "bix-32",
+        "capsule_uuid": "a94b7008-bb9a-4a46-ebfb-4afdfdd299d5",
+        "data_folder": "CapsuleFolder-a94b7008-bb9a-4a46-ebfb-4afdfdd299d5.zip",
+        "zip_size_mb": 0.91,
+        "categories": "Sequence Analysis,RNA-seq,Transcriptomics,Differential Expression Analysis",
+        "eval_mode": "llm_verifier",
+        "question": "In a KEGG pathway enrichment (with pvalue cutoff=0.05) analysis (adjusted p-value < 0.05, and logfold > 1.5) of quorum sensing mutants, what two functional categories are exclusively upregulated in the double knockout strain 99 (\u0394lasI\u0394rhlI) strain and not in the single knockouts (strains 97 and 98), relative to wildtype (strain 1)?",
+        "ideal": "Ribosome, riboflavin metabolism",
+        "distractors": [
+          "Nitrogen metabolism, two-component system",
+          "Sulfur metabolism, quorum sensing",
+          "Starch and sucrose metabolism, two-component system"
+        ],
+        "sha_order": "1fc9d99b154430fb71f938258ed5316c1c92b436f77f53cfa223a55373cccee1",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-31-q4",
+        "short_id": "bix-31",
+        "capsule_uuid": "b1dbace7-f6e9-42ec-81e1-bcc24161cc27",
+        "data_folder": "CapsuleFolder-b1dbace7-f6e9-42ec-81e1-bcc24161cc27.zip",
+        "zip_size_mb": 53.65,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "Using a Welch's t-test, what is the p-value associated with comparing sex-specific differential expression (using lfc shrinkage) between protein-coding and non-protein-coding genes in CD4/CD8 cells?",
+        "ideal": "6.5E-01",
+        "distractors": [
+          "1.55E-79",
+          "6.42E-97",
+          "1.67E-19"
+        ],
+        "sha_order": "22aafdd6fdf4eda8bf213a125e0245ecda0ef33027460cd471d9aace2e03bb42",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-34-q3",
+        "short_id": "bix-34",
+        "capsule_uuid": "17baa727-5eb7-4544-a466-3148a48b3cde",
+        "data_folder": "CapsuleFolder-17baa727-5eb7-4544-a466-3148a48b3cde.zip",
+        "zip_size_mb": 229.75,
+        "categories": "['Whole Genome Sequencing (WGS)', 'Genomics', 'Phylogenetics and Evolutionary Analysis']",
+        "eval_mode": "llm_verifier",
+        "question": "What is the Mann-Whitney U statistic when comparing mean patristic distances between animals and fungi?",
+        "ideal": "3516.0",
+        "distractors": [
+          "2234.0",
+          "4891.0",
+          "5623.0"
+        ],
+        "sha_order": "245eee84efd95af57994dc9cec6b720a7cda10045e9405b38362f073536a5b3f",
+        "supported_by_native_contract": false
+      },
+      {
+        "task_id": "bix-49-q1",
+        "short_id": "bix-49",
+        "capsule_uuid": "4ef3fcd8-1c35-466f-9d93-49b92f4ea760",
+        "data_folder": "CapsuleFolder-4ef3fcd8-1c35-466f-9d93-49b92f4ea760.zip",
+        "zip_size_mb": 5.44,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the maximum log2 fold change, rounded to 2 decimal points, observed among statistically significant (p<0.05) upregulated genes after differential gene expression analysis with lfc shrinkage (type=apeglm) comparing disease (ASXL1 mutation) vs control?",
+        "ideal": "4.80",
+        "distractors": [
+          "3.82",
+          "2.87",
+          "3.30"
+        ],
+        "sha_order": "2c3a4b66807d75e1b8b28526cb0e94650114091c0d60bbe73204f54db7771c74",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-53-q5",
+        "short_id": "bix-53",
+        "capsule_uuid": "308d53bf-1513-4a09-913b-3a1112f94e7b",
+        "data_folder": "CapsuleFolder-308d53bf-1513-4a09-913b-3a1112f94e7b.zip",
+        "zip_size_mb": 0.6,
+        "categories": "Differential Expression Analysis,RNA-seq,Transcriptomics,Sequence Analysis",
+        "eval_mode": "str_verifier",
+        "question": "Using the gseapy package and WikiPathways_2019_Mouse as a reference library, what is the fraction of oxidative stress-related pathways (pathway name contains \"oxidative\") among the top 20 enriched pathways based on all significantly differentially expressed genes (p<0.05, absolute lfc>1, baseMean>10 and following lfc shrinkage)? Round to 1 decimal place.",
+        "ideal": "0.1",
+        "distractors": [
+          "0.25",
+          "0.5",
+          "0.8"
+        ],
+        "sha_order": "30eb361ebbdf06fe4000175818592a3e1e076fe6a123e6247346a6f04e40d32e",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-3-q1",
+        "short_id": "bix-3",
+        "capsule_uuid": "94bcdbc9-c729-4661-9bc1-0057bbea39c4",
+        "data_folder": "CapsuleFolder-94bcdbc9-c729-4661-9bc1-0057bbea39c4.zip",
+        "zip_size_mb": 38.45,
+        "categories": "Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "range_verifier",
+        "question": "Using DESeq2 on Control mice, compare final blood vs baseline blood (design ~ Tissue; contrast final_blood vs baseline_blood). Report the count of genes with FDR<0.05, |log2FC|>1, and baseMean\u226510; if counts are normalized, scale to integer pseudo-counts before running DESeq2.",
+        "ideal": "(700,1000)",
+        "distractors": [
+          "(7000,10000)",
+          "(2000,4000)",
+          "(300,500)"
+        ],
+        "sha_order": "34b6f5984ffe0265f20049170c0553925d35d0c2636d013812cae2f660213fc8",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-36-q3",
+        "short_id": "bix-36",
+        "capsule_uuid": "48181cce-3928-4491-94b4-c23504a6aaa1",
+        "data_folder": "CapsuleFolder-48181cce-3928-4491-94b4-c23504a6aaa1.zip",
+        "zip_size_mb": 26.95,
+        "categories": "Sequence Analysis,Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "range_verifier",
+        "question": "What is the median log2 fold change in global miRNA expression between CD14 and CD19 cell types?",
+        "ideal": "(-0.25,0.25)",
+        "distractors": [
+          "(2.5,3)",
+          "(1.5,2)",
+          "(0.5,1)"
+        ],
+        "sha_order": "3783a3120194d6144aadebdbb77913bcc6782d2e82825ed3b8e9263bfb4f68f2",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-33-q1",
+        "short_id": "bix-33",
+        "capsule_uuid": "a5fba1a0-ad42-41da-a299-201655a5ffe8",
+        "data_folder": "CapsuleFolder-a5fba1a0-ad42-41da-a299-201655a5ffe8.zip",
+        "zip_size_mb": 446.4,
+        "categories": "Single-Cell Analysis, Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "Which immune cell type has the highest number of significantly differentially expressed genes after AAV9 mini-dystrophin treatment?",
+        "ideal": "CD14 Monocytes",
+        "distractors": [
+          "Regulatory T cells (Tregs)",
+          "Natural Killer cells",
+          "Plasmacytoid dendritic cells"
+        ],
+        "sha_order": "4597d349afceaa3b11da7028f5d57b6f1606aa162808c43a08d53196db7c5668",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-8-q3",
+        "short_id": "bix-8",
+        "capsule_uuid": "48a6b469-9c9d-4bef-b5b4-f29b7d6fa046",
+        "data_folder": "CapsuleFolder-48a6b469-9c9d-4bef-b5b4-f29b7d6fa046.zip",
+        "zip_size_mb": 1.81,
+        "categories": "Epigenomics,Differential Expression Analysis,RNA-seq",
+        "eval_mode": "str_verifier",
+        "question": "What is the ratio of hypermethylated to hypomethylated genes among all differentially methylated genes in the dataset?",
+        "ideal": "1.33",
+        "distractors": [
+          "0.75",
+          "2.15",
+          "1.85"
+        ],
+        "sha_order": "45d5fd5f7d20a988bc0e76e5d2613e6cc800ff9999f3224350edb8e7eecd686d",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-8-q6",
+        "short_id": "bix-8",
+        "capsule_uuid": "48a6b469-9c9d-4bef-b5b4-f29b7d6fa046",
+        "data_folder": "CapsuleFolder-48a6b469-9c9d-4bef-b5b4-f29b7d6fa046.zip",
+        "zip_size_mb": 1.81,
+        "categories": "Epigenomics,Differential Expression Analysis,RNA-seq",
+        "eval_mode": "str_verifier",
+        "question": "How many genes show significant hypermethylation in bladder cancer samples?",
+        "ideal": "680",
+        "distractors": [
+          "511",
+          "11563",
+          "415"
+        ],
+        "sha_order": "49d9bf20ead60a8381801fc0c9617462bbefc5a2c22fe389b50e54c2e9a6292e",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-3-q4",
+        "short_id": "bix-3",
+        "capsule_uuid": "94bcdbc9-c729-4661-9bc1-0057bbea39c4",
+        "data_folder": "CapsuleFolder-94bcdbc9-c729-4661-9bc1-0057bbea39c4.zip",
+        "zip_size_mb": 38.45,
+        "categories": "Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "range_verifier",
+        "question": "Using DESeq2 to conduct differential expression analysis between final blood and baseline blood, dentate gyrus and baseline blood, and dentate gyrus and final blood, how many genes are differentially expressed across all comparisons?",
+        "ideal": "(400,500)",
+        "distractors": [
+          "(900,1000)",
+          "(100,200)",
+          "(50,70)"
+        ],
+        "sha_order": "4b1666af5e0b48ae07c7d2d57f30af7c9d1a39489101b4e1874997e98f9f9996",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-1-q2",
+        "short_id": "bix-1",
+        "capsule_uuid": "33b801bb-9b47-4a0a-9314-05325c82fde7",
+        "data_folder": "CapsuleFolder-33b801bb-9b47-4a0a-9314-05325c82fde7.zip",
+        "zip_size_mb": 5.38,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics,Network Biology",
+        "eval_mode": "str_verifier",
+        "question": "What is the adjusted p-val threshold for neutrophil activation GO Process from an enrichment analysis (using enrichGO as method) using all significant (p<0.05) differentially expressed genes between ASXL1 mutation and control over all genes as background (from gencode), and after removing GO terms with similarity > 0.7?",
+        "ideal": "1.9E-05",
+        "distractors": [
+          "3.23E-08",
+          "4.56E-04",
+          "2.15E-06"
+        ],
+        "sha_order": "5457d85c08aad3e3a6f8d2e031b8825a4878364d2644f37fb740fb25ae911bc6",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-46-q1",
+        "short_id": "bix-46",
+        "capsule_uuid": "d37acffb-d802-4ce0-8caa-66f50667367a",
+        "data_folder": "CapsuleFolder-d37acffb-d802-4ce0-8caa-66f50667367a.zip",
+        "zip_size_mb": 1.02,
+        "categories": "Sequence Analysis,RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the log2 fold change value rounded to 2 decimal points for mexG expression in \u0394rhlI (strain #97) compared to wt (strain #1)?",
+        "ideal": "-4.96",
+        "distractors": [
+          "-4.01",
+          "-2.09",
+          "-5.45"
+        ],
+        "sha_order": "56efd2fc3c09890c829097b61dfd2fb08042684f16438c487b032f91c62858da",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-24-q2",
+        "short_id": "bix-24",
+        "capsule_uuid": "b1b0ef00-cb15-4375-9aac-e1e53a7250c5",
+        "data_folder": "CapsuleFolder-b1b0ef00-cb15-4375-9aac-e1e53a7250c5.zip",
+        "zip_size_mb": 1.62,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics,Sequence Analysis",
+        "eval_mode": "llm_verifier",
+        "question": "Using differential expression analysis (padj < 0.05, |log2FC| > 0.5) and GO Biological Process enrichment analysis, determine whether upregulation or downregulation of genes primarily drives the metabolic effects of CBD treatment in CRC cells.",
+        "ideal": "Downregulation",
+        "distractors": [
+          "Upregulation",
+          "No consistent direction of change",
+          "No significant change in expression"
+        ],
+        "sha_order": "5ae4aaa92f394e770dc47bfa05dab69f93ebcc4a5d5752635e23666abd9f3812",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-27-q4",
+        "short_id": "bix-27",
+        "capsule_uuid": "0f14ffa7-f02a-4d20-8142-dfc404195e56",
+        "data_folder": "CapsuleFolder-0f14ffa7-f02a-4d20-8142-dfc404195e56.zip",
+        "zip_size_mb": 8.64,
+        "categories": "RNA-seq,Transcriptomics,Machine Learning and Artificial Intelligence",
+        "eval_mode": "llm_verifier",
+        "question": "Which Reactome pathway is most significantly enriched in genes specific to the cluster with the highest number of significantly enriched pathways?",
+        "ideal": "Aerobic respiration and respiratory electron transport",
+        "distractors": [
+          "Vesicle-mediated transport in synapse",
+          "Base-excision repair",
+          "Sodium-calcium exchangers"
+        ],
+        "sha_order": "5df7f0f016170b983b860fac5abec06bf39f780e74cf9ca964add28be505f61d",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-33-q6",
+        "short_id": "bix-33",
+        "capsule_uuid": "a5fba1a0-ad42-41da-a299-201655a5ffe8",
+        "data_folder": "CapsuleFolder-a5fba1a0-ad42-41da-a299-201655a5ffe8.zip",
+        "zip_size_mb": 446.4,
+        "categories": "Single-Cell Analysis, Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "How many peripheral immune cell types show significant differential expression (adjusted p-value < 0.05) of SOCS3?",
+        "ideal": "1",
+        "distractors": [
+          "2",
+          "3",
+          "4"
+        ],
+        "sha_order": "61efb38044715d28ac69dca825c7873cc45eee6b5371ff425b670ebc24180a4b",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-22-q6",
+        "short_id": "bix-22",
+        "capsule_uuid": "34a4ea96-c800-4c11-959e-57cdc4932c52",
+        "data_folder": "CapsuleFolder-34a4ea96-c800-4c11-959e-57cdc4932c52.zip",
+        "zip_size_mb": 26.87,
+        "categories": "Sequence Analysis,RNA-seq,Transcriptomics",
+        "eval_mode": "range_verifier",
+        "question": "When examining protein-coding genes only, what is the pearson correlation coefficient between gene length and gene expression?",
+        "ideal": "(0.3,0.4)",
+        "distractors": [
+          "(0.1,0.2)",
+          "(0.2,0.3)",
+          "(0.4,0.5)"
+        ],
+        "sha_order": "628d0dc20d5f94fffc60427cc41849ea47fbc24e1127dfefecb5200a7c1cf252",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-30-q3",
+        "short_id": "bix-30",
+        "capsule_uuid": "3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc",
+        "data_folder": "CapsuleFolder-3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc.zip",
+        "zip_size_mb": 0.05,
+        "categories": "Transcriptomics,Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "What is the ratio of significant (p <= 0.05) differentially expressed miRNAs between patient and control groups identified following Bonferroni correction compared to Benjamini-Yekutieli correction? Provide your answer as a ratio in the format \"Bonferroni:Benjamini-Yekutieli\".",
+        "ideal": "0:0",
+        "distractors": [
+          "1:2",
+          "1:3",
+          "2:3"
+        ],
+        "sha_order": "68e0d18b3d4b06f17b0a78f8019d9cc283a9c5ef3eccdaa849fb7033a5f6b6a1",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-31-q1",
+        "short_id": "bix-31",
+        "capsule_uuid": "b1dbace7-f6e9-42ec-81e1-bcc24161cc27",
+        "data_folder": "CapsuleFolder-b1dbace7-f6e9-42ec-81e1-bcc24161cc27.zip",
+        "zip_size_mb": 53.65,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the t-statistic value (rounded to 2 decimal places) from the two-sample t-test comparing log fold changes (M vs F) of protein-coding genes between CD4/CD8 cells versus other cell types, using genes that meet the criteria: p < 0.05, abs lfc > 0.5, baseMean > 10, and following lfc shrinkage?",
+        "ideal": "18.93",
+        "distractors": [
+          "-0.45",
+          "6.50",
+          "222.38"
+        ],
+        "sha_order": "6aa9d4a69927e5f542161c0109996db896df7ef4a5a2ac0677ae4ffc2aa2dcf0",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-49-q5",
+        "short_id": "bix-49",
+        "capsule_uuid": "4ef3fcd8-1c35-466f-9d93-49b92f4ea760",
+        "data_folder": "CapsuleFolder-4ef3fcd8-1c35-466f-9d93-49b92f4ea760.zip",
+        "zip_size_mb": 5.44,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the log2 fold change value, rounded to 2 decimal points, for gene  GRIK5 when performing differential gene expression analysis with lfc shrinkage (type=apeglm) comparing disease (ASXL1 mutation) vs control?",
+        "ideal": "3.83",
+        "distractors": [
+          "2.88",
+          "4.80",
+          "3.46"
+        ],
+        "sha_order": "75f1064b8d4248c70aa61c4ab584e9a217d4be517adb3076c0e7033757f549e4",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-9-q3",
+        "short_id": "bix-9",
+        "capsule_uuid": "873bada5-b1f3-423a-87dc-9ddd486c4843",
+        "data_folder": "CapsuleFolder-873bada5-b1f3-423a-87dc-9ddd486c4843.zip",
+        "zip_size_mb": 38.6,
+        "categories": "Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "llm_verifier",
+        "question": "In the dentate gyrus, what is the pattern of shared differentially expressed genes (p < 0.05, lfc > 0.5 and removing those with <10 expression counts) between good responders, bad responders, and controls? Specifically, describe whether any genes are differentially expressed in multiple groups simultaneously (e.g., complete overlap between all groups, partial overlap between specific groups, or no overlap between any groups).",
+        "ideal": "No overlap between any groups",
+        "distractors": [
+          "Complete overlap between all groups",
+          "Partial overlap between good and bad responders only",
+          "Complete overlap between good responders and controls only"
+        ],
+        "sha_order": "7627bf44a30e3593bf611bbfa96b896d0414a06a9340bdd79f3fc5b846b2b741",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-5-q1",
+        "short_id": "bix-5",
+        "capsule_uuid": "2a8a40d4-05b0-4eec-8bd2-825f61fc9f5d",
+        "data_folder": "CapsuleFolder-2a8a40d4-05b0-4eec-8bd2-825f61fc9f5d.zip",
+        "zip_size_mb": 4.95,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics,Network Biology",
+        "eval_mode": "llm_verifier",
+        "question": "Which is statistically the most enriched GO biological process in samples from diseased patients compared to control?",
+        "ideal": "potassium ion transmembrane transport",
+        "distractors": [
+          "Dendrite self-avoidance",
+          "Muscle contraction",
+          "Axon guidance"
+        ],
+        "sha_order": "793d9aafe9cc077868b7bd04d8615baeeb67fd34c253cbb12cfcb8f9d781a3ca",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-43-q2",
+        "short_id": "bix-43",
+        "capsule_uuid": "15ff11e5-2db1-45b6-b3a3-46bc2a74b821",
+        "data_folder": "CapsuleFolder-15ff11e5-2db1-45b6-b3a3-46bc2a74b821.zip",
+        "zip_size_mb": 2.23,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the odds ratio for p53-mediated cell cycle gene regulation in an enrichment analysis using gseapy with Reactome_2022 using all statistically differentially expressed genes (p<0.05, absolute lfc>0.5, baseMean>10) between CBD/cisplatin combination treatment and DMSO?",
+        "ideal": "6.02",
+        "distractors": [
+          "4.86",
+          "15.34",
+          "9.45"
+        ],
+        "sha_order": "7c810abb9dbde49ffa53360593b3b20f8d35f186d52b498ba7d5ce302ab6ac69",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-37-q3",
+        "short_id": "bix-37",
+        "capsule_uuid": "40cbef03-b5c3-4448-b00f-0ba2965dea9b",
+        "data_folder": "CapsuleFolder-40cbef03-b5c3-4448-b00f-0ba2965dea9b.zip",
+        "zip_size_mb": 1.94,
+        "categories": "Differential Expression Analysis,RNA-seq,Proteomics",
+        "eval_mode": "str_verifier",
+        "question": "What is the adjusted p-value for ENO1's differential protein abundance/levels between tumor and normal samples?",
+        "ideal": "0.226",
+        "distractors": [
+          "0.031",
+          "4.81",
+          "2.27"
+        ],
+        "sha_order": "811aa1a020cc0541210674fe74ca71570d97de74abb79c2a59b65fc335371fc1",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-26-q4",
+        "short_id": "bix-26",
+        "capsule_uuid": "0923d260-fe1b-4fb4-4398-79edf546e584",
+        "data_folder": "CapsuleFolder-0923d260-fe1b-4fb4-4398-79edf546e584.zip",
+        "zip_size_mb": 0.64,
+        "categories": "Sequence Analysis,RNA-seq,Transcriptomics,Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "In a KEGG pathway enrichment (over-representation) analysis with the significantly downregulated genes and using the latest KEGG db and logfold cutoff 1.5 or -1.5, adjusted p-value cutoff 0.05, of P. aeruginosa, how many different pathways are common in both media conditions?",
+        "ideal": "5",
+        "distractors": [
+          "2",
+          "4",
+          "6"
+        ],
+        "sha_order": "820326c62eff9d6fb5451a1d5485638e4be18056a366380925ee29bb83053fcd",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-8-q1",
+        "short_id": "bix-8",
+        "capsule_uuid": "48a6b469-9c9d-4bef-b5b4-f29b7d6fa046",
+        "data_folder": "CapsuleFolder-48a6b469-9c9d-4bef-b5b4-f29b7d6fa046.zip",
+        "zip_size_mb": 1.81,
+        "categories": "Epigenomics,Differential Expression Analysis,RNA-seq",
+        "eval_mode": "str_verifier",
+        "question": "What percent of hypermethylated genes (m6A = m6A Hyper) in the dataset show increased expression (DEG = Up) in bladder cancer?",
+        "ideal": "15.6%",
+        "distractors": [
+          "8.2%",
+          "23.4%",
+          "32.7%"
+        ],
+        "sha_order": "82c9131b49207a47529b0c699ee7053b06060d18a7e87f8e2304d3f644ba3a80",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-36-q4",
+        "short_id": "bix-36",
+        "capsule_uuid": "48181cce-3928-4491-94b4-c23504a6aaa1",
+        "data_folder": "CapsuleFolder-48181cce-3928-4491-94b4-c23504a6aaa1.zip",
+        "zip_size_mb": 26.95,
+        "categories": "Sequence Analysis,Differential Expression Analysis,Transcriptomics,RNA-seq",
+        "eval_mode": "range_verifier",
+        "question": "What is the p-value of ANOVA comparison across immune cell types, excluding PBMCs, for log2 fold change of miRNA expressions?",
+        "ideal": "(0.55,0.59)",
+        "distractors": [
+          "(0.001,0.01)",
+          "(0.05,0.09)",
+          "(0.1,0.2)"
+        ],
+        "sha_order": "8586e971b9c1b6ccbff7fe274459c14d3fe864bb78287c8664d09ae216579a90",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-13-q5",
+        "short_id": "bix-13",
+        "capsule_uuid": "1d54e4a7-8b0f-4224-bd31-efcfded0d46c",
+        "data_folder": "CapsuleFolder-1d54e4a7-8b0f-4224-bd31-efcfded0d46c.zip",
+        "zip_size_mb": 0.71,
+        "categories": "Sequence Analysis,RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "Using DESeq2 to conduct differential expression analysis relative to strain JBX1, how many genes are uniquely and statistically differentially expressed in at least one of the \u0394lasI or \u0394rhlI single mutants but are not differentially expressed in the \u0394lasI\u0394rhlI double mutant? Use a Benjamini-Hochberg False Discovery Rate correction threshold of 0.05.",
+        "ideal": "397",
+        "distractors": [
+          "156",
+          "512",
+          "89"
+        ],
+        "sha_order": "87db11440a85b59843f60ab0e726f0eefd9876b8b06a49e7b2dd1b59fbc9a490",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-13-q3",
+        "short_id": "bix-13",
+        "capsule_uuid": "1d54e4a7-8b0f-4224-bd31-efcfded0d46c",
+        "data_folder": "CapsuleFolder-1d54e4a7-8b0f-4224-bd31-efcfded0d46c.zip",
+        "zip_size_mb": 0.71,
+        "categories": "Sequence Analysis,RNA-seq,Differential Expression Analysis,Transcriptomics",
+        "eval_mode": "str_verifier",
+        "question": "Using DESeq2 to conduct differential expression analysis, how many genes have a dispersion estimate below 1e-05 prior to shrinkage? Account for Replicate, Strain, and Media effects in the model design.",
+        "ideal": "7",
+        "distractors": [
+          "8",
+          "9",
+          "6"
+        ],
+        "sha_order": "88b7b436f9ed65f91d213ab415eb6ca403d92a668168c2e04c86de0ad23d788b",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-30-q6",
+        "short_id": "bix-30",
+        "capsule_uuid": "3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc",
+        "data_folder": "CapsuleFolder-3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc.zip",
+        "zip_size_mb": 0.05,
+        "categories": "Transcriptomics,Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "After log2 transformation and t-test, but before multiple testing correction, how many miRNAs show a significant difference between patients and controls?",
+        "ideal": "49",
+        "distractors": [
+          "25",
+          "175",
+          "0"
+        ],
+        "sha_order": "8fdafde02b6df49ae6dbf2585fbfc60635079d9e1bf46f0848781fb7bdcf4099",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-30-q5",
+        "short_id": "bix-30",
+        "capsule_uuid": "3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc",
+        "data_folder": "CapsuleFolder-3d4eb7bb-4fbc-4300-b79a-3eba7a6221bc.zip",
+        "zip_size_mb": 0.05,
+        "categories": "Transcriptomics,Differential Expression Analysis",
+        "eval_mode": "str_verifier",
+        "question": "How many miRNAs remain statistically significant (p <= 0.05) differentially expressed between patient and control groups after applying all three methods of multiple testing correction (Benjamini-Hochberg, Benjamini-Yekutieli, and Bonferroni)?",
+        "ideal": "0",
+        "distractors": [
+          "49",
+          "175",
+          "18"
+        ],
+        "sha_order": "912d091c65fdafd5990ffab98d1d2df6406ffd91ec1e1712fd3941531e187b99",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-22-q3",
+        "short_id": "bix-22",
+        "capsule_uuid": "34a4ea96-c800-4c11-959e-57cdc4932c52",
+        "data_folder": "CapsuleFolder-34a4ea96-c800-4c11-959e-57cdc4932c52.zip",
+        "zip_size_mb": 26.87,
+        "categories": "Sequence Analysis,RNA-seq,Transcriptomics",
+        "eval_mode": "range_verifier",
+        "question": "Among CD8 cells, what is the Pearson correlation coefficient between gene length and gene expression?",
+        "ideal": "(0.03,0.05)",
+        "distractors": [
+          "(0.15,0.25)",
+          "(0.01,0.02)",
+          "(0.06,0.08)"
+        ],
+        "sha_order": "91c68a85ef54a38a72f923458ab4c97c1c5db4ffce580a87313d9bc9bf0da3ac",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-53-q2",
+        "short_id": "bix-53",
+        "capsule_uuid": "308d53bf-1513-4a09-913b-3a1112f94e7b",
+        "data_folder": "CapsuleFolder-308d53bf-1513-4a09-913b-3a1112f94e7b.zip",
+        "zip_size_mb": 0.6,
+        "categories": "Differential Expression Analysis,RNA-seq,Transcriptomics,Sequence Analysis",
+        "eval_mode": "llm_verifier",
+        "question": "Perform differential expression analysis on the RNA-seq dataset (KL1-3 vs WL1-3) using criteria p < 0.05, |log2FC| > 1, baseMean > 10 with LFC shrinkage. Then repeat the analysis excluding the third replicates (KL3, WL3) due to batch effects and describe how this affects the number of significantly differentially expressed genes, indicating the direction of change (increase, decrease, or no change).",
+        "ideal": "Increases the number of differentially expressed genes",
+        "distractors": [
+          "Decreases the number of differentially expressed genes",
+          "No change in the number of significant genes",
+          "All genes become non-significant"
+        ],
+        "sha_order": "9281336c9a8a901bed3a09a849d2bd8f20c4edb24456064e77bcb278ef04d016",
+        "supported_by_native_contract": true
+      },
+      {
+        "task_id": "bix-5-q4",
+        "short_id": "bix-5",
+        "capsule_uuid": "2a8a40d4-05b0-4eec-8bd2-825f61fc9f5d",
+        "data_folder": "CapsuleFolder-2a8a40d4-05b0-4eec-8bd2-825f61fc9f5d.zip",
+        "zip_size_mb": 4.95,
+        "categories": "RNA-seq,Differential Expression Analysis,Transcriptomics,Network Biology",
+        "eval_mode": "llm_verifier",
+        "question": "Which is the most enriched process in the ASXL1-mutated fibroblasts?",
+        "ideal": "Potassium ion transmembrane transport",
+        "distractors": [
+          "Muscle contraction",
+          "Axon guidance",
+          "Dendrite self-avoidance"
+        ],
+        "sha_order": "930df46824e869946b2de949c347783cb096c395abd977ce607dc2919534f2b7",
+        "supported_by_native_contract": true
+      }
+    ]
+  }
+}
