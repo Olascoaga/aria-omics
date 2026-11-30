@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from aria.agents.narrative.reporting._base import *
+from aria.agents.narrative.reporting.styles import REPORT_CSS
 
 
 def _sanitize_json_value(obj):
@@ -652,8 +653,8 @@ class ReportRenderMixin:
                 f"{len(withheld_entries)} claim(s) were withheld before publication "
                 "(unverified text and claim IDs omitted from HTML; see "
                 "<code>methodology.json</code> &rarr; <code>claim_compilation.withheld</code>)."
-                "<table><tr><th>Count</th><th>Reason</th></tr>"
-                f"{w_rows}</table></div>"
+                "<div class='table-wrap'><table><tr><th>Count</th><th>Reason</th></tr>"
+                f"{w_rows}</table></div></div>"
             )
 
         # Decisions log rows
@@ -753,6 +754,9 @@ class ReportRenderMixin:
                 "</p>"
             )
 
+        speculative_nav = (
+            "<a href='#speculative'>Hypotheses</a>" if speculative_html else ""
+        )
         html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -760,206 +764,75 @@ class ReportRenderMixin:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARIA Report — {exp_short}</title>
 <style>
-  :root {{
-    --bg:     #ffffff;
-    --bg-alt: #f8fafc;
-    --panel:  #f1f5f9;
-    --text:   #1e293b;
-    --muted:  #475569;
-    --dim:    #94a3b8;
-    --border: #e2e8f0;
-    --navy:   #0f172a;
-    --blue:   #1d4ed8;
-    --teal:   #0d9488;
-    --green:  #15803d;
-    --amber:  #92400e;
-    --red:    #991b1b;
-  }}
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.65;
-    padding: 3rem 2rem;
-    max-width: 900px;
-    margin: 0 auto;
-    font-size: 15px;
-  }}
-  h1 {{
-    color: var(--navy);
-    font-size: 1.7rem;
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-  }}
-  h2 {{
-    color: var(--navy);
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin: 2.5rem 0 0.8rem;
-    border-bottom: 2px solid var(--navy);
-    padding-bottom: 0.35rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }}
-  h3 {{
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-    margin: 1.2rem 0 0.4rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }}
-  h4 {{
-    color: var(--navy);
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin: 1.4rem 0 0.4rem;
-  }}
-  p {{ margin: 0.6rem 0; }}
-  .meta {{
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-bottom: 2.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-  }}
-  .card {{
-    background: var(--bg-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 1.25rem 1.5rem;
-    margin: 0.8rem 0;
-  }}
-  .badge {{
-    display: inline-block;
-    padding: 0.2rem 0.65rem;
-    border-radius: 4px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    margin-right: 0.4rem;
-    text-transform: uppercase;
-  }}
-  .high   {{ background: #dcfce7; color: var(--green);  border: 1px solid #86efac; }}
-  .medium {{ background: #fef3c7; color: var(--amber);  border: 1px solid #fcd34d; }}
-  .low    {{ background: #fee2e2; color: var(--red);    border: 1px solid #fca5a5; }}
-  .insuff {{ background: var(--panel); color: var(--dim); border: 1px solid var(--border); }}
-  table {{
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-    margin: 0.8rem 0;
-  }}
-  th {{
-    background: var(--navy);
-    color: #ffffff;
-    text-align: left;
-    padding: 0.55rem 0.75rem;
-    font-weight: 600;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }}
-  td {{
-    border-bottom: 1px solid var(--border);
-    padding: 0.5rem 0.75rem;
-    vertical-align: top;
-  }}
-  tr:nth-child(even) td {{ background: var(--bg-alt); }}
-  pre {{
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--teal);
-    border-radius: 4px;
-    padding: 1rem 1.25rem;
-    font-size: 0.82rem;
-    white-space: pre-wrap;
-    color: var(--text);
-    margin: 0.8rem 0;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  }}
-  .warning {{
-    border-left: 4px solid var(--amber);
-    padding: 0.75rem 1rem;
-    background: #fffbeb;
-    color: var(--amber);
-    font-size: 0.9rem;
-    margin: 0.8rem 0;
-    border-radius: 0 4px 4px 0;
-  }}
-  footer {{
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 2px solid var(--border);
-    color: var(--dim);
-    font-size: 0.8rem;
-    text-align: center;
-  }}
-  a {{ color: var(--blue); text-decoration: underline; }}
-  figure {{ margin: 1.5rem 0; text-align: center; }}
-  figcaption {{
-    color: var(--muted);
-    font-size: 0.82rem;
-    margin-top: 0.4rem;
-    font-style: italic;
-  }}
-  figure img {{
-    max-width: 100%;
-    height: auto;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-  }}
-  @media print {{
-    body {{ padding: 1rem; font-size: 11pt; }}
-    h2 {{ page-break-after: avoid; }}
-    .card {{ border: 1px solid #ccc; break-inside: avoid; }}
-    footer {{ margin-top: 2rem; }}
-  }}
+{REPORT_CSS}
 </style>
 </head>
 <body>
+<div class="report-shell">
 
-<h1>ARIA Analysis Report</h1>
-<p class="meta">
-  Experiment: <strong>{exp_short}</strong> &nbsp;|&nbsp;
-  {organism} / {genome} &nbsp;|&nbsp;
-  {date_str} &nbsp;|&nbsp;
-  Generated by ARIA v{version}
-  <br>
-  Commit: <code>{git_short}</code> &nbsp;|&nbsp;
-  Dirty: <code>{git_dirty}</code> &nbsp;|&nbsp;
-  Workflow: <code>{workflow_short}</code>
-</p>
+<header class="report-header">
+  <span class="report-kicker">ARIA &middot; Evidence-Governed Multi-Omics Analysis</span>
+  <h1>ARIA Analysis Report</h1>
+  <div class="meta">
+    <div class="meta-row">
+      <span class="meta-chip">Experiment: <strong>{exp_short}</strong></span>
+      <span class="meta-chip">{organism} / {genome}</span>
+      <span class="meta-chip">{date_str}</span>
+      <span class="meta-chip">Generated by ARIA v{version}</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-chip">Commit: <code>{git_short}</code></span>
+      <span class="meta-chip">Dirty: <code>{git_dirty}</code></span>
+      <span class="meta-chip">Workflow: <code>{workflow_short}</code></span>
+    </div>
+  </div>
+</header>
 
-<div class="card">
-  <h3>Submitted Biological Question (untrusted input)</h3>
+<nav class="report-nav" aria-label="Report sections">
+  <a href="#executive-summary">Summary</a>
+  <a href="#qc-summary">QC</a>
+  <a href="#findings">Findings</a>
+  {speculative_nav}
+  <a href="#claim-ledger">Claim Ledger</a>
+  <a href="#conflicts">Conflicts &amp; Limitations</a>
+  <a href="#methods">Methods</a>
+  <a href="#decisions">Decisions</a>
+  <a href="#provenance">Provenance</a>
+</nav>
+
+<div class="question-card">
+  <span class="kicker">Submitted Biological Question (untrusted input)</span>
   <p><em>{_html.escape(str(question))}</em></p>
 </div>
 
+<section id="executive-summary" class="report-section">
 <h2>Executive Summary</h2>
 {governance_alerts_html}
-<div class="card">
+<div class="card card-lead">
   <p>{self._plain_text_to_html(executive_summary)}</p>
   {executive_summary_warning_html}
 </div>
+</section>
 
-<h2>Provenance</h2>
-{provenance_html}
-
+<section id="qc-summary" class="report-section">
 <h2>Quality Control Summary</h2>
 {self._build_qc_section(grouped_findings, agent_results, exp_ctx)}
+</section>
 
+<section id="findings" class="report-section">
 <h2>Findings</h2>
 {findings_html}
+</section>
 {speculative_html}
 
+<section id="claim-ledger" class="report-section">
 <h2>Governed Claim Ledger ({len(public_claims)} published{withheld_suffix})</h2>
-<p style="color: var(--muted); font-size: 0.875rem;">
+<p class="section-intro">
   Every row below was compiled from an evidence-bearing NarrativeBlock and
   verified before rendering. MessageBus events are operational records, not
   public claims.
 </p>
+<div class="table-wrap">
 <table>
   <tr>
     <th>Claim ID</th>
@@ -968,23 +841,31 @@ class ReportRenderMixin:
   </tr>
   {public_claim_rows}
 </table>
+</div>
 {withheld_claims_html}
+</section>
 
+<section id="conflicts" class="report-section">
 <h2>Cross-modal Conflicts &amp; Limitations</h2>
 <div class="card">
-  <pre>{conflicts_html}</pre>
+  <div class="prose-panel">{conflicts_html}</div>
 </div>
+</section>
 
+<section id="methods" class="report-section">
 <h2>Methods</h2>
 <div class="card">
-  <pre>{methods_html}</pre>
+  <div class="prose-panel">{methods_html}</div>
 </div>
+</section>
 
+<section id="decisions" class="report-section">
 <h2>Parameter Decisions Log</h2>
-<p style="color: var(--muted); font-size: 0.875rem;">
+<p class="section-intro">
   All parameter decisions made during this analysis, with justifications.
   Export this section as the basis for your manuscript Methods section.
 </p>
+<div class="table-wrap">
 <table>
   <tr>
     <th>Checkpoint</th>
@@ -994,6 +875,13 @@ class ReportRenderMixin:
   </tr>
   {decisions_rows}
 </table>
+</div>
+</section>
+
+<section id="provenance" class="report-section">
+<h2>Provenance</h2>
+{provenance_html}
+</section>
 
 <footer>
   Generated by ARIA (Agentic Research Intelligence for -omics Analysis) &nbsp;|&nbsp;
@@ -1001,6 +889,7 @@ class ReportRenderMixin:
   All findings subject to expert review before publication.
 </footer>
 
+</div>
 </body>
 </html>"""
 

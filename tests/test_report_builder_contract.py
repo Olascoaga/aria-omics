@@ -161,3 +161,78 @@ def test_stage_artifacts_keeps_bulk_destination_layout(tmp_path: Path):
         report_dir / "tables" / f"{contrast_dir.name}_de_genes.tsv"
     ).is_file()
     assert (report_dir / "tables" / "counts_tpm.tsv").is_file()
+
+
+def test_provenance_is_collapsed_at_end_of_report_and_surfaces_alerts(tmp_path: Path):
+    import pytest
+
+    pytest.importorskip("litellm")
+    from aria.agents.narrative_agent import NarrativeAgent
+
+    agent = NarrativeAgent.__new__(NarrativeAgent)
+    agent.reports_dir = tmp_path
+    agent.memory = type("M", (), {"db_path": ":memory:"})()
+    agent.llm = None
+
+    report_path = agent._render_html_report(
+        experiment_id="layout_contract_01",
+        exp_ctx={
+            "organism": "Homo sapiens",
+            "genome": "hg38",
+            "user_question": "Compare treated vs control.",
+            "input_files": [
+                {
+                    "modality": "bulk_RNA",
+                    "path": "counts.tsv",
+                    "size_bytes": 1024,
+                    "sha256": "a" * 64,
+                }
+            ],
+        },
+        intent={"summary": "treated vs control"},
+        executive_summary="ARIA completed the analysis.",
+        findings_sections={},
+        grouped_findings={"high": [], "medium": [], "low": [], "insufficient": []},
+        methods="PyDESeq2 Wald test with Benjamini-Hochberg FDR control.",
+        decisions=[],
+        agent_results={},
+        report_dir=tmp_path / "report_clean",
+    )
+    html = report_path.read_text(encoding="utf-8")
+
+    # Section ordering: scientific content first, Provenance last before footer.
+    assert html.index("<h2>Executive Summary</h2>") < html.index("<h2>Quality Control Summary</h2>")
+    assert html.index("<h2>Quality Control Summary</h2>") < html.index("<h2>Findings</h2>")
+    assert html.index("<h2>Findings</h2>") < html.index("<h2>Methods</h2>")
+    assert html.index("<h2>Methods</h2>") < html.index("<h2>Parameter Decisions Log</h2>")
+    assert html.index("<h2>Parameter Decisions Log</h2>") < html.index("<h2>Provenance</h2>")
+    assert html.index("<h2>Provenance</h2>") < html.index("<footer>")
+
+    # Provenance and bulky sub-sections are collapsed by default (<details> without open).
+    assert "<details class='provenance-drawer'>" in html
+    assert "<details class='provenance-drawer' open" not in html
+    assert "<details class='sub-drawer'>" in html
+    assert "<details class='sub-drawer' open" not in html
+    assert "1 input(s)" in html
+    # Pure HTML + CSS only (no inline script tags).
+    assert "<script" not in html.lower()
+
+    # Governance errors/divergences inside Provenance must surface visibly on the
+    # collapsed summary bar so alerts are never hidden.
+    prov_alert = agent._build_provenance_section(
+        provenance={"aria_version": "test", "git_sha": "abcdef123456"},
+        input_files=[],
+        agent_results={},
+        run_ledger={
+            "status": "error",
+            "error": "ledger boom",
+            "entries": [],
+            "n_divergences": 2,
+            "claim_ledger_verification": {"n_violations": 1},
+        },
+        falsification_certificates={"status": "error", "details": "fc boom"},
+    )
+    summary_end = prov_alert.index("</summary>")
+    summary_html = prov_alert[:summary_end]
+    assert "audit error(s)" in summary_html
+    assert "warning(s)" in summary_html

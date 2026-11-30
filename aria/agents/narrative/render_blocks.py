@@ -104,9 +104,11 @@ def _withheld_block_html(block: NarrativeBlock, reason: str | None = None) -> st
         )
     )
     return f"""
-<section class="narrative-block" data-block-id="{html.escape(str(getattr(block, 'id', '')))}" data-withheld="true"
-         style="border-top:1px solid var(--border);padding-top:0.9rem;margin-top:0.9rem">
-  <h4>{title} <span class="badge insuff" style="margin-left:0.35rem">withheld</span></h4>
+<section class="narrative-block" data-block-id="{html.escape(str(getattr(block, 'id', '')))}" data-withheld="true">
+  <div class="block-header">
+    <h4>{title}</h4>
+    <span class="block-badges"><span class="badge insuff">withheld</span></span>
+  </div>
   <p style="color:var(--amber)"><em>{detail} The underlying
   tables and figures remain in the report artifacts.</em></p>
 </section>"""
@@ -171,7 +173,7 @@ def _render_block(block: NarrativeBlock,
     warnings_html = ""
     if block_warnings:
         warnings_html = (
-            "<ul style='margin:0.4rem 0 0.4rem 1.1rem;color:var(--amber)'>"
+            "<ul class='block-warnings'>"
             + "".join(f"<li>{html.escape(str(w))}</li>" for w in block_warnings)
             + "</ul>"
         )
@@ -184,13 +186,15 @@ def _render_block(block: NarrativeBlock,
         raise NarrativeValidationError(str(exc)) from exc
     tier_badge = _claim_tier_badge(block)
     return f"""
-<section class="narrative-block" data-block-id="{html.escape(block.id)}"
-         style="border-top:1px solid var(--border);padding-top:0.9rem;margin-top:0.9rem">
-  <h4>{html.escape(block.title)}
-    <span class="badge {status_class}" style="margin-left:0.35rem">
-      {html.escape(block.status)} / {html.escape(block.confidence)}
-    </span>{tier_badge}
-  </h4>
+<section class="narrative-block" data-block-id="{html.escape(block.id)}">
+  <div class="block-header">
+    <h4>{html.escape(block.title)}</h4>
+    <span class="block-badges">
+      <span class="badge {status_class}">
+        {html.escape(block.status)} / {html.escape(block.confidence)}
+      </span>{tier_badge}
+    </span>
+  </div>
   {f"<p>{prose}</p>" if prose else ""}
   {error_html}
   {evidence_html}
@@ -220,8 +224,7 @@ def _claim_tier_badge(block: NarrativeBlock) -> str:
             )
             return (
                 "<span class='badge low tier-unclassified' "
-                f"title='{html.escape(f'Claim-tier classification failed: {type(exc).__name__}: {exc}')}' "
-                "style='margin-left:0.35rem'>"
+                f"title='{html.escape(f'Claim-tier classification failed: {type(exc).__name__}: {exc}')}'>"
                 "Evidence scope: unclassified (error)</span>"
             )
     tier = claim.get("tier")
@@ -240,8 +243,7 @@ def _claim_tier_badge(block: NarrativeBlock) -> str:
             f"Evidence level: {html.escape(label)} / {html.escape(licensed)}"
         )
     return (
-        f"<span class='badge' title='{title}' "
-        f"style='margin-left:0.35rem;background:var(--border);color:var(--muted)'>"
+        f"<span class='badge tier-badge' title='{title}'>"
         f"{text}</span>"
     )
 
@@ -261,13 +263,13 @@ def _render_evidence(block: NarrativeBlock) -> str:
             "</tr>"
         )
     return (
-        "<details style='margin-top:0.45rem'>"
-        "<summary style='font-size:0.85rem;color:var(--muted);cursor:pointer'>"
-        "Structured evidence</summary>"
-        "<table style='font-size:0.84rem;margin-top:0.35rem'>"
+        "<details class='evidence-details'>"
+        "<summary>Structured evidence</summary>"
+        "<div class='table-wrap'>"
+        "<table>"
         "<tr><th>Evidence</th><th>Value</th><th>Source</th></tr>"
         + "".join(rows)
-        + "</table>"
+        + "</table></div>"
         "</details>"
     )
 
@@ -395,9 +397,9 @@ def _render_tables(block: NarrativeBlock,
     if not links:
         return ""
     return (
-        "<p style='font-size:0.85rem;color:var(--muted)'>Tables: "
-        + " &middot; ".join(links)
-        + "</p>"
+        "<div class='table-links'><span>Tables:</span> "
+        + "".join(links)
+        + "</div>"
     )
 
 

@@ -353,13 +353,14 @@ def _render_gate_blocked(section: dict) -> str:
         )
     return "\n".join(
         [
+            "<section id='speculative' class='report-section'>",
             "<h2>Speculative Hypotheses "
-            "<span style='font-size:0.7rem;background:var(--amber);color:#000;"
-            "padding:0.1rem 0.4rem;border-radius:0.25rem'>SPECULATIVE</span></h2>",
-            "<div class='card' style='border-left:4px solid var(--amber)'>",
+            "<span class='badge medium' style='margin-left:0.4rem'>SPECULATIVE</span></h2>",
+            "<div class='speculative-card'>",
             f"<p><strong>{_esc(SPECULATIVE_HEADER)}</strong></p>",
             f"<p>{detail}</p>",
             "</div>",
+            "</section>",
         ]
     )
 
@@ -402,10 +403,10 @@ def render_speculative_section_html(section: dict | None) -> str:
     prov = (hypotheses[0].get("provenance") if hypotheses else None) or {}
     model = prov.get("model_label") or "machine"
     body = [
+        "<section id='speculative' class='report-section'>",
         "<h2>Speculative Hypotheses "
-        "<span style='font-size:0.7rem;background:var(--amber);color:#000;"
-        "padding:0.1rem 0.4rem;border-radius:0.25rem'>SPECULATIVE</span></h2>",
-        "<div class='card' style='border-left:4px solid var(--amber)'>",
+        "<span class='badge medium' style='margin-left:0.4rem'>SPECULATIVE</span></h2>",
+        "<div class='speculative-card'>",
         f"<p><strong>{_esc(section.get('header'))}</strong></p>",
         f"<p style='color:var(--muted);font-size:0.85rem'>generator: {_esc(model)}; "
         "this section is not part of the audited claim manifest and cannot be "
@@ -444,4 +445,5 @@ def render_speculative_section_html(section: dict | None) -> str:
         for i, hyp in enumerate(hypotheses, start=1):
             body.append(_render_hypothesis(hyp, i))
     body.append("</div>")
+    body.append("</section>")
     return "\n".join(body)

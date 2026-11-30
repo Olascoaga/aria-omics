@@ -313,9 +313,10 @@ class MethodologyMixin:
         ]
         return (
             "<h3>Analytical Commitment &amp; Forking-Path Ledger</h3>"
-            "<table><tr><th>Field</th><th>Value</th></tr>"
+            "<div class='table-wrap'><table class='kv-table'>"
+            "<tr><th>Field</th><th>Value</th></tr>"
             + "".join(rows)
-            + "</table>"
+            + "</table></div>"
         )
 
     def _build_falsification_certificates_section(
@@ -371,10 +372,24 @@ class MethodologyMixin:
             return ""
         return (
             "<h3>In-Silico Reviewer #2 Falsification Certificates</h3>"
+            "<div class='table-wrap'>"
             "<table><tr><th>Claim ID</th><th>Tier</th><th>LOBO Jackknife</th>"
             "<th>Permutation Null</th><th>Specification Stability</th></tr>"
             + "".join(rows)
-            + "</table>"
+            + "</table></div>"
+        )
+
+    @staticmethod
+    def _wrap_provenance_subdrawer(title: str, badge_text: str, body_html: str,
+                                   badge_class: str = "chip-neutral") -> str:
+        return (
+            "<details class='sub-drawer'>"
+            "<summary>"
+            f"<span class='sub-drawer-title'>{title}</span>"
+            f"<span class='badge {badge_class}'>{_html.escape(badge_text)}</span>"
+            "</summary>"
+            f"<div class='sub-drawer-body'>{body_html}</div>"
+            "</details>"
         )
 
     def _build_provenance_section(self, provenance: dict,
@@ -425,8 +440,9 @@ class MethodologyMixin:
                 "<tr><td>image</td>"
                 "<td><code>not containerized</code></td></tr>"
             )
+        input_list = list(input_files or [])
         input_rows = []
-        for rec in input_files or []:
+        for rec in input_list:
             input_rows.append(
                 "<tr>"
                 f"<td>{_html.escape(str(rec.get('modality', '')))}</td>"
@@ -439,8 +455,9 @@ class MethodologyMixin:
             input_rows.append(
                 "<tr><td colspan='4'><em>No input hashes recorded.</em></td></tr>"
             )
+        param_pairs = self._collect_param_hashes(agent_results)
         param_rows = []
-        for label, digest in self._collect_param_hashes(agent_results):
+        for label, digest in param_pairs:
             param_rows.append(
                 "<tr>"
                 f"<td>{_html.escape(str(label))}</td>"
@@ -475,6 +492,10 @@ class MethodologyMixin:
             f"<td><code>{_html.escape(backend_determinism)}</code></td>"
             "</tr>"
         )
+        raw_records = list(
+            ((agent_results or {}).get("raw_ingestion_agent") or {}).get("records")
+            or []
+        ) + list(raw_ingestion or [])
         ingestion_html = self._build_raw_ingestion_section(
             agent_results=agent_results,
             exp_ctx_records=list(raw_ingestion or []),
@@ -486,32 +507,149 @@ class MethodologyMixin:
         # build property, present only when a real calibration run was attached;
         # absent on a normal report -> the badge says "not measured" honestly.
         calibration_html = self._build_calibration_badge(provenance.get("calibration"))
+        lockfiles_html = self._build_lockfile_section()
+
+        # Build compact summary chips for the collapsed Provenance drawer.
+        # Surface audit errors/divergences visibly so collapsed provenance
+        # never conceals a governance failure.
+        chips: list[str] = []
+        n_hard_alerts = 0
+        n_soft_alerts = 0
+        if isinstance(run_ledger, dict):
+            if run_ledger.get("status") == "error":
+                n_hard_alerts += 1
+            n_div = int(run_ledger.get("n_divergences", 0) or 0)
+            if n_div > 0:
+                n_soft_alerts += n_div
+            n_viol = int(
+                (run_ledger.get("claim_ledger_verification") or {}).get("n_violations", 0)
+                or 0
+            )
+            if n_viol > 0:
+                n_hard_alerts += n_viol
+        if isinstance(falsification_certificates, dict) and falsification_certificates.get("status") == "error":
+            n_hard_alerts += 1
+        raw_blocked = sum(
+            1 for r in raw_records
+            if isinstance(r, dict) and str(r.get("status", "")).lower() in {"blocked", "error", "failed"}
+        )
+        if raw_blocked > 0:
+            n_soft_alerts += raw_blocked
+
+        if n_hard_alerts:
+            chips.append(
+                f"<span class='badge low'>{n_hard_alerts} audit error(s)</span>"
+            )
+        if n_soft_alerts:
+            chips.append(
+                f"<span class='badge medium'>{n_soft_alerts} warning(s)</span>"
+            )
+        aria_ver = str(provenance.get("aria_version") or "").strip()
+        if aria_ver:
+            chips.append(
+                f"<span class='badge chip-neutral'>v{_html.escape(aria_ver)}</span>"
+            )
+        git_sha = str(provenance.get("git_sha") or provenance.get("git_commit") or "").strip()
+        if git_sha and git_sha != "unknown":
+            chips.append(
+                f"<span class='badge chip-neutral'>{_html.escape(git_sha[:8])}</span>"
+            )
+        chips.append(
+            f"<span class='badge chip-neutral'>{len(input_list)} input(s)</span>"
+        )
+        ledger_entries = (run_ledger or {}).get("entries") or []
+        if ledger_entries:
+            n_ran = sum(
+                1 for e in ledger_entries
+                if isinstance(e, dict) and e.get("status") == "ran"
+            )
+            chips.append(
+                f"<span class='badge chip-neutral'>{n_ran}/{len(ledger_entries)} ledger ran</span>"
+            )
+        if isinstance(decision_manifest, dict):
+            fl = fork_ledger if isinstance(fork_ledger, dict) else (
+                decision_manifest.get("fork_ledger_summary") or {}
+            )
+            c_status = str(
+                fl.get("commitment_status") or decision_manifest.get("commitment_status") or ""
+            ).strip()
+            if c_status:
+                chips.append(
+                    f"<span class='badge chip-neutral'>{_html.escape(c_status)}</span>"
+                )
+
+        inputs_drawer = self._wrap_provenance_subdrawer(
+            "Inputs",
+            f"{len(input_list)} file(s)",
+            "<div class='table-wrap'>"
+            "<table><tr><th>Modality</th><th>Path</th><th>Bytes</th><th>SHA-256</th></tr>"
+            + "".join(input_rows)
+            + "</table></div>",
+        )
+        params_drawer = self._wrap_provenance_subdrawer(
+            "Stage Parameter Hashes",
+            f"{len(param_pairs)} stage(s)",
+            "<div class='table-wrap'>"
+            "<table><tr><th>Stage</th><th>params_sha256</th></tr>"
+            + "".join(param_rows)
+            + "</table></div>",
+        )
+        ingestion_drawer = ""
+        if ingestion_html:
+            ing_badge = f"{len(raw_records)} record(s)" + (
+                f" · {raw_blocked} blocked" if raw_blocked else ""
+            )
+            ingestion_drawer = self._wrap_provenance_subdrawer(
+                "Raw Ingestion",
+                ing_badge,
+                ingestion_html,
+                badge_class="medium" if raw_blocked else "chip-neutral",
+            )
+        llm_calls = llm_usage.get("calls", 0)
+        llm_tokens = llm_usage.get("total_tokens", 0)
+        llm_drawer = self._wrap_provenance_subdrawer(
+            "LLM Usage",
+            f"{llm_calls} call(s) · {llm_tokens} tokens",
+            "<div class='table-wrap'><table class='kv-table'>"
+            "<tr><th>Field</th><th>Value</th></tr>"
+            + "".join(llm_rows)
+            + "</table></div>",
+        )
+        n_locks = lockfiles_html.count("<details")
+        lock_badge = f"{n_locks} lockfile(s)" if n_locks else "missing"
+        locks_drawer = self._wrap_provenance_subdrawer(
+            "Conda Lockfiles",
+            lock_badge,
+            lockfiles_html,
+            badge_class="chip-neutral" if n_locks else "medium",
+        )
+
         return (
-            "<div class='card'>"
+            "<details class='provenance-drawer'>"
+            "<summary class='provenance-summary'>"
+            "<span class='provenance-summary-title'>"
+            "Technical Provenance &amp; Reproducibility Appendix"
+            "<span class='provenance-summary-hint'>(click to expand)</span>"
+            "</span>"
+            f"<span class='provenance-chips'>{''.join(chips)}</span>"
+            "</summary>"
+            "<div class='provenance-body'>"
             "<h3>Runtime</h3>"
-            "<table><tr><th>Field</th><th>Value</th></tr>"
+            "<div class='table-wrap'><table class='kv-table'>"
+            "<tr><th>Field</th><th>Value</th></tr>"
             + "".join(rows)
-            + "</table>"
+            + "</table></div>"
             + dm_html
             + fc_html
-            + "<h3>Inputs</h3>"
-            + "<table><tr><th>Modality</th><th>Path</th><th>Bytes</th><th>SHA-256</th></tr>"
-            + "".join(input_rows)
-            + "</table>"
-            + "<h3>Stage Parameter Hashes</h3>"
-            + "<table><tr><th>Stage</th><th>params_sha256</th></tr>"
-            + "".join(param_rows)
-            + "</table>"
-            + ingestion_html
-            + "<h3>LLM Usage</h3>"
-            + "<table><tr><th>Field</th><th>Value</th></tr>"
-            + "".join(llm_rows)
-            + "</table>"
             + ledger_html
             + calibration_html
-            + "<h3>Conda Lockfiles</h3>"
-            + self._build_lockfile_section()
+            + inputs_drawer
+            + params_drawer
+            + ingestion_drawer
+            + llm_drawer
+            + locks_drawer
             + "</div>"
+            "</details>"
         )
 
 

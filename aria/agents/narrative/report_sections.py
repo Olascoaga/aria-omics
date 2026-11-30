@@ -128,7 +128,7 @@ def _build_calibration_badge(calibration: dict | None) -> str:
     if not isinstance(calibration, dict) or not calibration.get("measured"):
         return (
             "<h3>Numerical Calibration (W-CALIB)</h3>"
-            "<p><span class='badge'>not measured in this run</span> "
+            "<p><span class='badge chip-neutral'>not measured in this run</span> "
             "DE numerical calibration (recall, empirical FDR, and label-permutation "
             "negative controls on the bulk &amp; pseudobulk paths) is exercised by "
             "ARIA's calibration test suite / CI release gate, not re-run for each "
@@ -170,9 +170,10 @@ def _build_calibration_badge(calibration: dict | None) -> str:
         f"Seed <code>{seed}</code>. The null false-positive rate is the empirical "
         "type-I rate when condition labels are permuted; it should sit at or below "
         "the nominal alpha.</p>"
-        "<table><tr><th>Metric</th><th>Value</th></tr>"
+        "<div class='table-wrap'><table class='kv-table'>"
+        "<tr><th>Metric</th><th>Value</th></tr>"
         + body
-        + "</table>"
+        + "</table></div>"
     )
 
 
@@ -243,15 +244,16 @@ def _build_run_ledger_section(run_ledger: dict | None) -> str:
         header = (
             f"<h3>Run Ledger (planned vs executed)</h3>"
             f"{err_banner}"
-            f"<p><em>{n_div} plan/execution divergence(s).</em></p>"
+            f"<p class='section-intro'><em>{n_div} plan/execution divergence(s).</em></p>"
             f"{link_html}"
         )
         return (
             header
-            + "<table><tr><th>Analysis</th><th>Ledger node</th><th>Planned</th>"
+            + "<div class='table-wrap'>"
+              "<table><tr><th>Analysis</th><th>Ledger node</th><th>Planned</th>"
               "<th>Status</th></tr>"
             + "".join(rows)
-            + "</table>"
+            + "</table></div>"
         )
 
 
@@ -310,11 +312,12 @@ def _build_raw_ingestion_section(agent_results: dict,
         return (
             "<h3>Raw Ingestion</h3>"
             f"{mode_note}"
+            "<div class='table-wrap'>"
             "<table><tr><th>Mode</th><th>Status</th><th>Source</th>"
             "<th>Generated h5ad</th><th>Output SHA-256</th><th>Reason</th>"
             "<th>Blockers / details</th></tr>"
             + "".join(rows)
-            + "</table>"
+            + "</table></div>"
         )
 
 
@@ -366,7 +369,7 @@ def _build_lockfile_section() -> str:
             except Exception as exc:
                 text = f"Could not read lockfile: {exc}"
             blocks.append(
-                f"<details><summary>{_html.escape(lock.name)}</summary>"
+                f"<details class='lockfile-drawer'><summary>{_html.escape(lock.name)}</summary>"
                 f"<pre>{_html.escape(text)}</pre></details>"
             )
         for pip_lock in pip_locks:
@@ -375,7 +378,7 @@ def _build_lockfile_section() -> str:
             except Exception as exc:
                 text = f"Could not read pip lockfile: {exc}"
             blocks.append(
-                f"<details><summary>{_html.escape(pip_lock.name)} "
+                f"<details class='lockfile-drawer'><summary>{_html.escape(pip_lock.name)} "
                 f"(pip side; use after the conda lock)</summary>"
                 f"<pre>{_html.escape(text)}</pre></details>"
             )

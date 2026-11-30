@@ -178,10 +178,12 @@ class ReportSectionsMixin:
 
             if rows:
                 qc_rows = f"""
-<table style="margin-top:1rem">
+<div class="table-wrap" style="margin-top:1rem">
+<table>
   <tr><th>Modality</th><th>QC outcome</th></tr>
   {''.join(rows)}
-</table>"""
+</table>
+</div>"""
 
         # Audit findings panel (v4.1)
         audit_html = ""
@@ -202,29 +204,33 @@ class ReportSectionsMixin:
                 rec = _html.escape(str("" if rec_raw is None else rec_raw))
                 rows_html.append(
                     f"<tr>"
-                    f"<td style='color:{color};font-weight:600'>{label}</td>"
+                    f"<td style='color:{color};font-weight:600;white-space:nowrap'>{label}</td>"
                     f"<td>{chk}</td>"
-                    f"<td>{msg}<br><em style='color:var(--muted);font-size:0.8em'>"
+                    f"<td>{msg}<br><em style='color:var(--muted);font-size:0.84em'>"
                     f"Recommendation: {rec}</em></td>"
                     f"</tr>"
                 )
             audit_html = f"""
-<h4 style="margin-top:1.2rem;color:var(--red)">Pre-analysis Quality Audit</h4>
-<table style="margin-top:0.5rem">
+<h3 style="margin-top:1.25rem;color:var(--red)">Pre-analysis Quality Audit</h3>
+<div class="table-wrap">
+<table>
   <tr><th>Severity</th><th>Check</th><th>Detail</th></tr>
   {''.join(rows_html)}
-</table>"""
+</table>
+</div>"""
 
         if total == 0 and not qc_rows and not audit_html:
             return '<div class="card"><p>No QC data available.</p></div>'
 
         return f"""
 <div class="card">
-  <span class="badge high">HIGH {high}</span>
-  <span class="badge medium">MEDIUM {med}</span>
-  <span class="badge low">LOW {low}</span>
-  <span class="badge insuff">INSUFFICIENT {ins}</span>
-  <p style="margin-top:0.8rem; color: var(--muted); font-size:0.875rem;">
+  <div class="qc-kpi-grid">
+    <div class="qc-kpi"><span class="badge high">HIGH</span><span class="qc-kpi-value">{high}</span></div>
+    <div class="qc-kpi"><span class="badge medium">MEDIUM</span><span class="qc-kpi-value">{med}</span></div>
+    <div class="qc-kpi"><span class="badge low">LOW</span><span class="qc-kpi-value">{low}</span></div>
+    <div class="qc-kpi"><span class="badge insuff">INSUFFICIENT</span><span class="qc-kpi-value">{ins}</span></div>
+  </div>
+  <p class="section-intro" style="margin-bottom:0.25rem">
     {total} findings across all modalities. LOW and INSUFFICIENT findings
     require validation before inclusion in publications.
   </p>
@@ -256,9 +262,9 @@ class ReportSectionsMixin:
             "scrna":       ("Single-cell RNA-seq", "var(--green)"),
             "rna":         ("RNA-seq", "var(--green)"),
             "chromatin":   ("Chromatin", "var(--teal)"),
-            "hic":         ("3D Genome", "#a78bfa"),
-            "multiome":    ("Multi-Omics Integration (Paired RNA + ATAC)", "#ec4899"),
-            "integration": ("Integrated Biological Discussion", "#f472b6"),
+            "hic":         ("3D Genome", "var(--violet)"),
+            "multiome":    ("Multi-Omics Integration (Paired RNA + ATAC)", "var(--indigo)"),
+            "integration": ("Integrated Biological Discussion", "var(--indigo)"),
             "synthesis":   ("Integrated Interpretation", "var(--navy)"),
         }
         section_prefix = {
@@ -288,7 +294,7 @@ class ReportSectionsMixin:
             )
 
             parts.append(f"""
-<div class="card">
+<div class="modality-card" style="--modality-accent:{color}">
   <h3 style="color:{color}">{label}</h3>
   {plot_html}
 </div>""")
@@ -311,7 +317,7 @@ class ReportSectionsMixin:
                 staged_tables=staged_tables,
             )
             parts.append(f"""
-<div class="card">
+<div class="modality-card" style="--modality-accent:var(--navy)">
   <h3 style="color:var(--navy)">Additional Governed Findings</h3>
   {extra_html}
 </div>""")
@@ -884,7 +890,13 @@ class ReportSectionsMixin:
                 continue
             claim_id = _html.escape(str(claim.get("claim_id", "")))
             text = _html.escape(str(claim.get("text", "")))
-            tier = _html.escape(str(claim.get("tier") or "descriptive"))
+            tier_raw = str(claim.get("tier") or "descriptive")
+            tier = _html.escape(tier_raw)
+            tier_css = {
+                "descriptive": "chip-neutral",
+                "associative": "tier-badge",
+                "causal_experimental": "high",
+            }.get(tier_raw, "medium")
             evidence_card = _html.escape(str(
                 claim.get("evidence_card_id") or "evidence unavailable"
             ))
@@ -892,7 +904,7 @@ class ReportSectionsMixin:
                 "<tr>"
                 f"<td><code>{claim_id}</code></td>"
                 f"<td>{text}</td>"
-                f"<td><span class='badge medium'>{tier}</span><br>"
+                f"<td><span class='badge {tier_css}'>{tier}</span><br>"
                 f"<code>{evidence_card}</code></td>"
                 "</tr>"
             )
@@ -920,7 +932,7 @@ class ReportSectionsMixin:
                 f'<td style="color:var(--muted);white-space:nowrap">CP {cp}</td>'
                 f'<td style="color:var(--text)">{question}{made_tag}</td>'
                 f'<td style="color:var(--navy);font-weight:600">{decision}</td>'
-                f'<td style="color:var(--dim);font-size:0.88em;font-style:italic">'
+                f'<td style="color:var(--muted);font-size:0.88em;font-style:italic">'
                 f'{rationale}</td>'
                 f'</tr>'
             )
