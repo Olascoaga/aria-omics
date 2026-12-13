@@ -4,6 +4,8 @@
 - **Hypothesis Tested (`Claim 6` / `ADR-011`):** Because ARIA confines LLMs to experimental framing, database-backed label interpretation, and narrative synthesis while audited code executes every statistical test (`pyDESeq2`, `CellTypist`, `LSI`, `WNN`, `Peak2Gene`, `eRegulons`, `MOFA+`, `SEACR`, `cooltools`) and `C1–C4` compiles claims deterministically, **scientific conclusions and epistemic boundaries remain invariant across local open-weight models (`Tantalus`, `$0.00`) and commercial frontier models (`Claude Sonnet 5.5`, `GPT-5.6-Sol`, `Gemini 4 Carbon`).**
 - **Cumulative Commercial API Spend:** Anthropic `claude-sonnet-5-5` = **`$0.6718 USD`** · OpenAI `gpt-5.6-sol` = **`$0.7890 USD`** · Local `Tantalus` = **`$0.00 USD`**
 
+> **Historical Snapshot Note (`01_bulk_rna_matrix`):** The frozen `2026-11-16` cross-model invariance cells labeled `01_bulk_rna_matrix` below evaluated cross-LLM determinism on the legacy SEQC (`GEO GSE47792`, `A_1–A_4` vs `B_1–B_4`) technical-library matrix strictly as a fixed software-invariance workload. For biological differential expression inference, the public atlas vignette [`01_bulk_rna_matrix.md`](./01_bulk_rna_matrix.md) has since been replaced by 66 independent human donors (`GEO GSE121212`), while SEQC is documented in its valid technical QC / orthogonal concordance / `CP 2.5` anti-pseudoreplication role in [`14_seqc_technical_qc_and_concordance.md`](./14_seqc_technical_qc_and_concordance.md).
+
 ## 1. Stage 2A — Local WSL System-Tool Equivalence (`03_scrna`, `04_scatac`, `10_paired_multiome`, `$0.00` Cash Spend)
 
 | Model Family | Transport | Modality | Public Claims | Net ARIA Tokens | Projected List Cost | CLI Raw Input Tokens | Stage Jaccard vs Tantalus | Stat Claim Jaccard vs Tantalus | Table Row Match |

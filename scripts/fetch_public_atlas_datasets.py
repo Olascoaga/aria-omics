@@ -9,8 +9,8 @@ public accessions, DOIs, source URLs, and experimental metadata in per-modality
 isolated ``inputs/`` subdirectory.
 
 All 11 production analytical workflows in ARIA v4.8+ are covered:
-  01_bulk_rna_matrix         — SEQC/MAQC-III (GEO GSE47792, BGI UHRR vs HBRR, 4v4)
-  02_bulk_rna_raw_fastq      — Human Airway Dex (GEO GSE52778 / ENA SRP033351, 4v4)
+  01_bulk_rna_matrix         — Human Psoriasis Lesional vs Healthy Skin (GEO GSE121212, 28v38 independent donors)
+  02_bulk_rna_raw_fastq      — Human Airway Dex (GEO GSE52778 / ENA SRP033351, 4v4 paired donor lines)
   03_scrna_multidonor        — Human Lupus PBMC IFN-beta (GEO GSE96583 / EH2259, 8v8 donors)
   04_scatac_multidonor       — Human Hippocampus Lifespan scATAC (GEO GSE278576, 3v3 donors)
   05_bulk_atac_tobias        — ENCODE GM12878 vs K562 Bulk ATAC + TOBIAS (3v3)
@@ -59,6 +59,31 @@ ALL_MODALITY_IDS = (
     "09_hic_3d_genome",
     "10_paired_multiome",
     "11_cross_modal_concordance",
+)
+
+# Independent human donor sample IDs from GEO GSE121212 (Tsoi et al., JID 2019):
+# 38 healthy control donors (1 biopsy each) vs 28 lesional psoriasis patients
+# (1 biopsy each; zero donor overlap; paired non-lesional biopsies & AD arm excluded).
+GSE121212_HEALTHY_DONORS: tuple[str, ...] = (
+    "CTRL_002_healthy", "CTRL_003_healthy", "CTRL_004_healthy", "CTRL_006_healthy",
+    "CTRL_008_healthy", "CTRL_009_healthy", "CTRL_010_healthy", "CTRL_011_healthy",
+    "CTRL_013_healthy", "CTRL_014_healthy", "CTRL_015_healthy", "CTRL_016_healthy",
+    "CTRL_017_healthy", "CTRL_018_healthy", "CTRL_019_healthy", "CTRL_020_healthy",
+    "CTRL_022_healthy", "CTRL_024_healthy", "CTRL_025_healthy", "CTRL_026_healthy",
+    "CTRL_029_healthy", "CTRL_030_healthy", "CTRL_031_healthy", "CTRL_032_healthy",
+    "CTRL_033_healthy", "CTRL_034_healthy", "CTRL_035_healthy", "CTRL_036_healthy",
+    "CTRL_037_healthy", "CTRL_038_healthy", "CTRL_039_healthy", "CTRL_040_healthy",
+    "CTRL_041_healthy", "CTRL_042_healthy", "CTRL_043_healthy", "CTRL_044_healthy",
+    "CTRL_045_healthy", "CTRL_046_healthy",
+)
+GSE121212_PSORIASIS_LESIONAL_DONORS: tuple[str, ...] = (
+    "PSO_001_lesional", "PSO_002_lesional", "PSO_003_lesional", "PSO_005_lesional",
+    "PSO_006_lesional", "PSO_007_lesional", "PSO_008_lesional", "PSO_009_lesional",
+    "PSO_011_lesional", "PSO_012_lesional", "PSO_014_lesional", "PSO_015_lesional",
+    "PSO_016_lesional", "PSO_017_lesional", "PSO_018_lesional", "PSO_020_lesional",
+    "PSO_023_lesional", "PSO_024_lesional", "PSO_027_lesional", "PSO_028_lesional",
+    "PSO_029_lesional", "PSO_030_lesional", "PSO_031_lesional", "PSO_033_lesional",
+    "PSO_034_lesional", "PSO_035_lesional", "PSO_036_lesional", "PSO_037_lesional",
 )
 
 # Public NCBI GEO GSM mapping for GSE278576 human hippocampal Multiome donors
@@ -395,11 +420,93 @@ def _slice_encode_bam(
     return dest_bam
 
 
-# ── Modality 01: bulk_RNA (Count Matrix — SEQC GSE47792) ──────────────────────
+# ── Modality 01: bulk_RNA (Count Matrix — Independent Donors GEO GSE121212) ───
 
 
 def stage_01_bulk_rna_matrix(atlas_root: Path) -> Path:
     mod_dir = atlas_root / "01_bulk_rna_matrix"
+    if _is_ready(mod_dir):
+        try:
+            meta = json.loads((mod_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
+            if meta.get("accession") == "GEO GSE121212":
+                return mod_dir
+        except Exception:
+            pass
+        # Replace stale legacy SEQC cache cleanly with independent-donor GSE121212.
+        shutil.rmtree(mod_dir, ignore_errors=True)
+    in_dir = _inputs_dir(mod_dir)
+
+    raw_url = (
+        "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE121nnn/GSE121212/suppl/"
+        "GSE121212_readcount.txt.gz"
+    )
+    gz_path = atlas_root / "_raw_cache" / "GSE121212_readcount.txt.gz"
+    _download_file(raw_url, gz_path, timeout=240)
+
+    keep_cols = list(GSE121212_HEALTHY_DONORS) + list(GSE121212_PSORIASIS_LESIONAL_DONORS)
+    out_counts = in_dir / "gse121212_psoriasis_vs_healthy_counts.tsv"
+    agg_counts: dict[str, list[int]] = {}
+    with gzip.open(gz_path, "rt", encoding="utf-8") as fin:
+        header = fin.readline().rstrip("\n").split("\t")
+        # Leading column in GSE121212_readcount.txt.gz is the gene symbol (empty header cell).
+        col_idx = [header.index(c) for c in keep_cols]
+        for line in fin:
+            parts = line.rstrip("\n").split("\t")
+            gene = parts[0].strip()
+            if not gene:
+                continue
+            vals = [int(round(float(parts[i]))) for i in col_idx]
+            cur = agg_counts.get(gene)
+            if cur is None:
+                agg_counts[gene] = vals
+            else:
+                for k in range(len(vals)):
+                    cur[k] += vals[k]
+
+    with out_counts.open("w", encoding="utf-8") as fout:
+        fout.write("gene\t" + "\t".join(keep_cols) + "\n")
+        for gene in sorted(agg_counts):
+            if sum(agg_counts[gene]) == 0:
+                continue
+            fout.write(gene + "\t" + "\t".join(str(v) for v in agg_counts[gene]) + "\n")
+
+    _write_ready_manifest(
+        mod_dir,
+        {
+            "modality_id": "01_bulk_rna_matrix",
+            "aria_modality": "bulk_RNA",
+            "title": "Human Psoriasis Lesional vs Healthy Skin Transcriptomes (Independent Donors)",
+            "accession": "GEO GSE121212",
+            "doi": "10.1016/j.jid.2018.12.018",
+            "citation": "Tsoi LC et al., Journal of Investigative Dermatology 139(7), 1480-1489 (2019)",
+            "organism": "Homo sapiens",
+            "genome": "hg38",
+            "design_summary": (
+                "28 independent psoriasis patients (lesional skin punch biopsy) vs "
+                "38 independent healthy control donors (1 biopsy per unique individual; "
+                "zero donor overlap; paired non-lesional biopsies and atopic dermatitis arm excluded)"
+            ),
+            "source_urls": [
+                "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE121212",
+                raw_url,
+            ],
+            "payload_files": ["gse121212_psoriasis_vs_healthy_counts.tsv"],
+        },
+    )
+    return mod_dir
+
+
+# ── Technical Reference QC & CP 2.5 Governance: SEQC/MAQC-III (GEO GSE47792) ──
+
+
+def stage_seqc_technical_qc_dataset(atlas_root: Path) -> Path:
+    """Stage SEQC/MAQC-III BGI A_1-A_4 (UHRR) vs B_1-B_4 (HBRR) technical libraries.
+
+    Intended strictly for library QC, technical reproducibility, orthogonal
+    concordance, and CP 2.5 anti-pseudoreplication governance — NOT for
+    independent-donor biological differential expression inference.
+    """
+    mod_dir = atlas_root / "14_seqc_technical_qc_and_concordance"
     if _is_ready(mod_dir):
         return mod_dir
     in_dir = _inputs_dir(mod_dir)
@@ -456,15 +563,20 @@ def stage_01_bulk_rna_matrix(atlas_root: Path) -> Path:
     _write_ready_manifest(
         mod_dir,
         {
-            "modality_id": "01_bulk_rna_matrix",
+            "modality_id": "14_seqc_technical_qc_and_concordance",
             "aria_modality": "bulk_RNA",
-            "title": "SEQC/MAQC-III Human Reference Transcriptomes (UHRR vs HBRR, BGI Center)",
+            "title": "SEQC/MAQC-III Technical QC, Orthogonal Concordance & CP 2.5 Anti-Pseudoreplication",
             "accession": "GEO GSE47792",
             "doi": "10.1038/nbt.2957",
             "citation": "SEQC/MAQC-III Consortium, Nature Biotechnology 32, 903-914 (2014)",
             "organism": "Homo sapiens",
             "genome": "hg38",
-            "design_summary": "4 Universal Human Reference RNA (UHRR) vs 4 Human Brain Reference RNA (HBRR) replicates (ERCC synthetic spike-ins excluded)",
+            "design_summary": (
+                "4 technical library preparations from Universal Human Reference RNA pool "
+                "(UHRR; A_1-A_4) vs 4 technical library preparations from Human Brain Reference "
+                "RNA pool (HBRR; B_1-B_4) at BGI (ERCC spike-ins excluded) — 1 biological pool "
+                "per condition (technical replicates, not independent donors)"
+            ),
             "source_urls": [
                 "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE47792"
             ],

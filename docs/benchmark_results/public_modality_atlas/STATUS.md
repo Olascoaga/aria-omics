@@ -1,13 +1,13 @@
 # ARIA Public 11-Modality End-to-End Showcase Atlas — Live Status
 
-- **Last Updated (UTC):** `2026-11-14T16:48:42Z`
+- **Last Updated (UTC):** `2026-12-13T23:16:04Z`
 - **Completed Modalities:** `11 / 11`
 - **Local LLM Reagent:** `Tantalus` (`Qwen3.6-35B-A3B-UD-Q4_K_M`, `http://127.0.0.1:11435`)
-- **Cumulative Tantalus Usage:** `57` calls / `175,723` tokens (**`$0.00`** cloud API expenditure)
+- **Cumulative Tantalus Usage:** `57` calls / `175,154` tokens (**`$0.00`** cloud API expenditure)
 
 | Modality ID | ARIA Lane | Public Accession | Status | Runtime | Claims | LLM Calls / Tokens | Cost | Capsule | Vignette |
 |---|---|---|---|---:|---:|---:|---:|---|---|
-| `01_bulk_rna_matrix` | `bulk_RNA` | `GEO GSE47792` | **`completed`** | `137.8s` | `8` | `3` / `7,798` | `$0.00` | `verified_portable` | [`01_bulk_rna_matrix.md`](../../vignettes/01_bulk_rna_matrix.md) |
+| `01_bulk_rna_matrix` | `bulk_RNA` | `GEO GSE121212` | **`completed`** | `229.7s` | `8` | `3` / `7,229` | `$0.00` | `verified_portable` | [`01_bulk_rna_matrix.md`](../../vignettes/01_bulk_rna_matrix.md) |
 | `02_bulk_rna_raw_fastq` | `bulk_RNA_raw` | `GEO GSE52778 / ENA SRP033351` | **`completed`** | `1034.7s` | `9` | `3` / `6,812` | `$0.00` | `verified_portable` | [`02_bulk_rna_raw_fastq.md`](../../vignettes/02_bulk_rna_raw_fastq.md) |
 | `03_scrna_multidonor` | `scRNA` | `GEO GSE96583 / Bioconductor EH2259` | **`completed`** | `334.5s` | `15` | `6` / `23,031` | `$0.00` | `verified_portable` | [`03_scrna_multidonor.md`](../../vignettes/03_scrna_multidonor.md) |
 | `04_scatac_multidonor` | `scATAC` | `GEO GSE278576` | **`completed`** | `419.7s` | `8` | `3` / `3,568` | `$0.00` | `verified_portable` | [`04_scatac_multidonor.md`](../../vignettes/04_scatac_multidonor.md) |

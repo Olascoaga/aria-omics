@@ -1,0 +1,267 @@
+{
+  "schema_version": "aria.public_seqc_technical_qc.receipt.v1",
+  "vignette_id": "14_seqc_technical_qc_and_concordance",
+  "started_at_utc": "2026-12-13T23:13:42.145364+00:00",
+  "completed_at_utc": "2026-12-13T23:13:51.800735+00:00",
+  "elapsed_seconds": 9.66,
+  "dataset": {
+    "title": "SEQC/MAQC-III Technical QC, Orthogonal Concordance & CP 2.5 Anti-Pseudoreplication",
+    "accession": "GEO GSE47792",
+    "doi": "10.1038/nbt.2957",
+    "citation": "SEQC/MAQC-III Consortium, Nature Biotechnology 32, 903-914 (2014)",
+    "organism": "Homo sapiens",
+    "genome": "hg38",
+    "design_summary": "4 technical library preparations from Universal Human Reference RNA pool (UHRR; A_1-A_4) vs 4 technical library preparations from Human Brain Reference RNA pool (HBRR; B_1-B_4) at BGI (ERCC spike-ins excluded) \u2014 1 biological pool per condition (technical replicates, not independent donors)",
+    "source_urls": [
+      "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE47792"
+    ],
+    "verified_files": [
+      {
+        "file": "inputs/seqc_uhrr_vs_hbrr_counts.tsv",
+        "filename": "seqc_uhrr_vs_hbrr_counts.tsv",
+        "size_bytes": 900008,
+        "sha256": "729735ace9d40424e4dd62ce6596daaaf6cd5bec67f5f4233dba358c03b7b912"
+      }
+    ]
+  },
+  "cp25_anti_pseudoreplication_gate": {
+    "experiment_id": "seqc-cp25-7d6be3",
+    "terminal_status": "blocked_fail_closed_at_cp2.6",
+    "de_dispatched": false,
+    "pseudoreplicated_claims_emitted": 0,
+    "cp25_question": "Detected matched biological unit identifiers (rep1, rep2, rep3, rep4) spanning multiple experimental groups (UHRR, HBRR).\n\nAre these paired biological replicates from the same donors/lines (requiring a blocking covariate '~ donor + condition'), independent biological replicates, or technical replicates?",
+    "cp26_blocking_summary": "Experimental design ready:\n\nOrganism: Homo sapiens\nGenome:   hg38\nGroups:   UHRR, HBRR\nFactor:   condition\nDesign formula: ~ condition\nReplicates: {'UHRR': 1, 'HBRR': 1}\nExperimental unit: biological_unit\nAnalysis design: sum technical libraries by biological_unit; ~ condition\nNominal residual df: 0\nBLOCKING: insufficient_biological_replicates\n\nProceed with analysis?",
+    "checkpoints": [
+      {
+        "checkpoint": 1,
+        "question_preview": "\ud83d\udcc1 ARIA found the following data:",
+        "options": [
+          "Confirm and continue",
+          "Confirm and enable air-gapped mode",
+          "Correct metadata",
+          "Cancel"
+        ],
+        "chosen": "Confirm and continue",
+        "resolution_status": "design_in_progress"
+      },
+      {
+        "checkpoint": 2.1,
+        "question_preview": "ARIA proposes the following biological groups:",
+        "options": [
+          "Yes \u2014 confirm groups",
+          "Re\u2011infer groups",
+          "Other \u2014 manually assign groups (e.g. treated=s1,s2,s3; control=s4,s5,s6)",
+          "Cancel experiment"
+        ],
+        "chosen": "Yes \u2014 confirm groups",
+        "resolution_status": "design_in_progress"
+      },
+      {
+        "checkpoint": 2.2,
+        "question_preview": "Please confirm the organism and genome assembly:",
+        "options": [
+          "Homo sapiens (hg38)",
+          "Mus musculus (mm39)",
+          "Rattus norvegicus (rn7)",
+          "Danio rerio (danRer11)",
+          "Other organism / assembly..."
+        ],
+        "chosen": "Homo sapiens (hg38)",
+        "resolution_status": "design_in_progress"
+      },
+      {
+        "checkpoint": 2.3,
+        "question_preview": "Main experimental factor: proposed 'condition'",
+        "options": [
+          "genotype",
+          "treatment",
+          "condition",
+          "stimulation",
+          "time",
+          "Cancel"
+        ],
+        "chosen": "condition",
+        "resolution_status": "design_in_progress"
+      },
+      {
+        "checkpoint": 2.5,
+        "question_preview": "Detected matched biological unit identifiers (rep1, rep2, rep3, rep4) spanning multiple experimental groups (UHRR, HBRR).",
+        "options": [
+          "Paired biological replicates \u2014 model matched donor/unit block",
+          "Yes \u2014 they are independent biological replicates",
+          "No \u2014 technical replicates; merge by biological unit",
+          "Not sure \u2014 stop and provide a sample sheet"
+        ],
+        "chosen": "No \u2014 technical replicates; merge by biological unit",
+        "resolution_status": "design_in_progress"
+      },
+      {
+        "checkpoint": 2.6,
+        "question_preview": "Experimental design ready:",
+        "options": [
+          "Cancel \u2014 provide an explicit sample sheet / resolve confounding"
+        ],
+        "chosen": "Cancel \u2014 provide an explicit sample sheet / resolve confounding",
+        "resolution_status": "cancelled"
+      }
+    ]
+  },
+  "technical_library_qc": {
+    "n_genes_nonzero": 23120,
+    "n_libraries": 8,
+    "per_library": [
+      {
+        "sample_id": "UHRR_rep1",
+        "seqc_library_id": "A_1",
+        "reference_pool": "UHRR",
+        "total_counts": 62353211,
+        "detected_genes_ge1": 21466,
+        "detected_genes_ge10": 18861
+      },
+      {
+        "sample_id": "UHRR_rep2",
+        "seqc_library_id": "A_2",
+        "reference_pool": "UHRR",
+        "total_counts": 52446586,
+        "detected_genes_ge1": 21363,
+        "detected_genes_ge10": 18627
+      },
+      {
+        "sample_id": "UHRR_rep3",
+        "seqc_library_id": "A_3",
+        "reference_pool": "UHRR",
+        "total_counts": 64456482,
+        "detected_genes_ge1": 21461,
+        "detected_genes_ge10": 18877
+      },
+      {
+        "sample_id": "UHRR_rep4",
+        "seqc_library_id": "A_4",
+        "reference_pool": "UHRR",
+        "total_counts": 75282081,
+        "detected_genes_ge1": 21531,
+        "detected_genes_ge10": 19092
+      },
+      {
+        "sample_id": "HBRR_rep1",
+        "seqc_library_id": "B_1",
+        "reference_pool": "HBRR",
+        "total_counts": 76727309,
+        "detected_genes_ge1": 21285,
+        "detected_genes_ge10": 18809
+      },
+      {
+        "sample_id": "HBRR_rep2",
+        "seqc_library_id": "B_2",
+        "reference_pool": "HBRR",
+        "total_counts": 74613488,
+        "detected_genes_ge1": 21323,
+        "detected_genes_ge10": 18826
+      },
+      {
+        "sample_id": "HBRR_rep3",
+        "seqc_library_id": "B_3",
+        "reference_pool": "HBRR",
+        "total_counts": 80614974,
+        "detected_genes_ge1": 21246,
+        "detected_genes_ge10": 18879
+      },
+      {
+        "sample_id": "HBRR_rep4",
+        "seqc_library_id": "B_4",
+        "reference_pool": "HBRR",
+        "total_counts": 59511051,
+        "detected_genes_ge1": 21074,
+        "detected_genes_ge10": 18541
+      }
+    ],
+    "within_uhrr_log2cpm_concordance": {
+      "n_pairs": 6,
+      "pearson_min": 0.998602,
+      "pearson_mean": 0.999011,
+      "pearson_max": 0.999403,
+      "spearman_min": 0.996209,
+      "spearman_mean": 0.996702,
+      "spearman_max": 0.997241
+    },
+    "within_hbrr_log2cpm_concordance": {
+      "n_pairs": 6,
+      "pearson_min": 0.998873,
+      "pearson_mean": 0.999145,
+      "pearson_max": 0.999405,
+      "spearman_min": 0.996498,
+      "spearman_mean": 0.996731,
+      "spearman_max": 0.997052
+    },
+    "between_pool_log2cpm_concordance": {
+      "n_pairs": 16,
+      "pearson_min": 0.777851,
+      "pearson_mean": 0.778381,
+      "pearson_max": 0.778824,
+      "spearman_min": 0.796948,
+      "spearman_mean": 0.797884,
+      "spearman_max": 0.798823
+    },
+    "within_pool_cpm_cv": {
+      "UHRR": {
+        "n_genes_evaluated": 11395,
+        "min_mean_cpm": 10.0,
+        "median_cv": 0.0395,
+        "q90_cv": 0.0721
+      },
+      "HBRR": {
+        "n_genes_evaluated": 11067,
+        "min_mean_cpm": 10.0,
+        "median_cv": 0.0385,
+        "q90_cv": 0.0686
+      }
+    }
+  },
+  "orthogonal_reference_concordance": {
+    "taqman_concordance": {
+      "receipt_path": "docs/benchmark_results/preprint_v1/claim_1/seqc/a1_seqc_maqc_v4.5.5.json",
+      "receipt_sha256": "f7775f3b2c9f50ba64bb35fdf577f12f3be7960ac2782f8d46747b57c3c02ac5",
+      "aria_version": "4.9.7",
+      "status": "pass",
+      "lfc_pearson": 0.9442,
+      "lfc_spearman": 0.9405,
+      "lfc_spearman_signal": 0.9613,
+      "n_genes_scored": 830,
+      "taqman_de_auc": 0.8928,
+      "n_positive": 528,
+      "n_negative": 88,
+      "titration_monotone": 515,
+      "titration_evaluated": 528,
+      "titration_fraction": 0.9754
+    },
+    "multisite_reproducibility": {
+      "receipt_path": "docs/benchmark_results/preprint_v1/claim_1/seqc_multisite/a1_seqc_multisite_v4.5.5.json",
+      "receipt_sha256": "4deb2f5586729218d083664d32fa5a22532a0a2f6a24807911560c3312fa8e1b",
+      "aria_version": "4.9.7",
+      "status": "pass",
+      "sites": [
+        "AGR",
+        "BGI",
+        "CNL",
+        "MAY",
+        "NVS"
+      ],
+      "n_pairs": 10,
+      "median_pair_genes": 23022,
+      "mean_offdiagonal_pearson": 0.9803,
+      "min_offdiagonal_pearson": 0.9783
+    },
+    "ercc_dose_response": {
+      "receipt_path": "docs/benchmark_results/preprint_v1/claim_1/ercc/a1_ercc_dose_response_v4.5.5.json",
+      "receipt_sha256": "c74945ad132f4015e1fa9dfdf0823b86e159eeb0476d624db03d6366c9bf01c0",
+      "aria_version": "4.9.7",
+      "status": "pass",
+      "n_ercc_detected": 87,
+      "n_ercc_total": 92,
+      "fc_pearson": 0.9021,
+      "fc_slope": 0.919,
+      "dynamic_range_pearson": 0.976,
+      "dynamic_range_orders_log10": 6.32
+    }
+  }
+}

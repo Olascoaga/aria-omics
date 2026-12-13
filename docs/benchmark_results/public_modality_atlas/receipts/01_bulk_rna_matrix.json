@@ -3,43 +3,44 @@
   "modality_id": "01_bulk_rna_matrix",
   "aria_modality": "bulk_RNA",
   "status": "completed",
-  "started_at_utc": "2026-11-13T22:24:54.582384+00:00",
-  "completed_at_utc": "2026-11-13T22:27:07.560660+00:00",
-  "elapsed_seconds": 137.84,
-  "driver_peak_rss_mb": 362.6,
-  "experiment_id": "atlas-01-1658e4",
+  "started_at_utc": "2026-12-13T23:12:14.788786+00:00",
+  "completed_at_utc": "2026-12-13T23:16:04.491433+00:00",
+  "elapsed_seconds": 229.7,
+  "driver_peak_rss_mb": 416.9,
+  "experiment_id": "atlas-01-65b88c",
   "dataset": {
-    "title": "SEQC/MAQC-III Human Reference Transcriptomes (UHRR vs HBRR, BGI Center)",
-    "accession": "GEO GSE47792",
-    "doi": "10.1038/nbt.2957",
-    "citation": "SEQC/MAQC-III Consortium, Nature Biotechnology 32, 903-914 (2014)",
+    "title": "Human Psoriasis Lesional vs Healthy Skin Transcriptomes (Independent Donors)",
+    "accession": "GEO GSE121212",
+    "doi": "10.1016/j.jid.2018.12.018",
+    "citation": "Tsoi LC et al., Journal of Investigative Dermatology 139(7), 1480-1489 (2019)",
     "organism": "Homo sapiens",
     "genome": "hg38",
-    "design_summary": "4 Universal Human Reference RNA (UHRR) vs 4 Human Brain Reference RNA (HBRR) replicates (ERCC synthetic spike-ins excluded)",
+    "design_summary": "28 independent psoriasis patients (lesional skin punch biopsy) vs 38 independent healthy control donors (1 biopsy per unique individual; zero donor overlap; paired non-lesional biopsies and atopic dermatitis arm excluded)",
     "source_urls": [
-      "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE47792"
+      "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE121212",
+      "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE121nnn/GSE121212/suppl/GSE121212_readcount.txt.gz"
     ],
     "verified_files": [
       {
-        "file": "inputs/seqc_uhrr_vs_hbrr_counts.tsv",
-        "filename": "seqc_uhrr_vs_hbrr_counts.tsv",
-        "size_bytes": 900008,
-        "sha256": "729735ace9d40424e4dd62ce6596daaaf6cd5bec67f5f4233dba358c03b7b912"
+        "file": "inputs/gse121212_psoriasis_vs_healthy_counts.tsv",
+        "filename": "gse121212_psoriasis_vs_healthy_counts.tsv",
+        "size_bytes": 6552097,
+        "sha256": "acd152d9f51dcca5052370c9046e05554fde8b33d912dd2e3129993daab4c903"
       }
     ]
   },
   "prompt": {
-    "user_question": "Compare Human Brain Reference RNA (HBRR) versus Universal Human Reference RNA (UHRR) across the four SEQC/MAQC-III BGI biological replicates per group (GEO GSE47792) on Homo sapiens (hg38). Perform library QC, pyDESeq2 differential expression (HBRR versus UHRR), ORA and prerank GSEA pathway enrichment, and report transcriptome-wide concordance without causal extrapolation.",
+    "user_question": "Compare lesional psoriasis skin versus healthy control skin across 66 independent human donors (28 psoriasis patients versus 38 healthy controls, one skin biopsy per unique donor; GEO GSE121212) on Homo sapiens (hg38). Perform library QC, pyDESeq2 differential expression (psoriasis_lesional versus healthy), ORA and prerank GSEA pathway enrichment, and report associative transcriptional differences without causal extrapolation.",
     "reproducible_mode": true,
     "enable_hypotheses": true,
     "comparisons": [
       [
-        "HBRR",
-        "UHRR"
+        "psoriasis_lesional",
+        "healthy"
       ]
     ],
     "condition_col": "condition",
-    "replicate_col": "replicate"
+    "replicate_col": "donor_id"
   },
   "llm_reagent": {
     "status": "ok",
@@ -62,9 +63,9 @@
       "live_calls": 3,
       "cache_hits": 0,
       "fallback_calls": 0,
-      "prompt_tokens": 4720,
-      "completion_tokens": 3078,
-      "total_tokens": 7798,
+      "prompt_tokens": 4892,
+      "completion_tokens": 2337,
+      "total_tokens": 7229,
       "estimated_cloud_cost_usd": 0.0,
       "models_used": [
         "ollama/tantalus-heavy",
@@ -73,11 +74,11 @@
       "tiers": {
         "medium": {
           "calls": 2,
-          "tokens": 2033
+          "tokens": 2037
         },
         "heavy": {
           "calls": 1,
-          "tokens": 5765
+          "tokens": 5192
         }
       }
     }
@@ -129,16 +130,6 @@
         "Cancel"
       ],
       "chosen": "condition"
-    },
-    {
-      "checkpoint": 2.5,
-      "question_preview": "Group(s) UHRR, HBRR appear to have samples derived from the same biological source (e.g., technical replicates).",
-      "options": [
-        "Yes \u2014 they are independent biological replicates",
-        "No \u2014 technical replicates; merge by biological unit",
-        "Not sure \u2014 stop and provide a sample sheet"
-      ],
-      "chosen": "Yes \u2014 they are independent biological replicates"
     },
     {
       "checkpoint": 2.6,
@@ -240,31 +231,31 @@
         "tier": "descriptive",
         "modality": "bulk RNA-seq",
         "analysis": "sample_qc",
-        "text": "Bulk RNA sample QC evaluated 8 samples with 0 outlier(s) flagged; primary DE retained all samples and sensitivity removed 0.",
+        "text": "Bulk RNA sample QC evaluated 66 samples with 0 outlier(s) flagged; primary DE retained all samples and sensitivity removed 0.",
         "ledger_node_id": "ledger://bulk/qc"
       },
       {
-        "claim_id": "bulk.contrast.HBRR_vs_UHRR",
+        "claim_id": "bulk.contrast.psoriasis_lesional_vs_healthy",
         "tier": "associative",
         "modality": "bulk RNA-seq",
         "analysis": "differential_expression",
-        "text": "Bulk contrast HBRR vs UHRR had 9863 DE genes.",
+        "text": "Bulk contrast psoriasis_lesional vs healthy had 2114 DE genes.",
         "ledger_node_id": "ledger://bulk/differential_expression"
       },
       {
-        "claim_id": "bulk.pathway.HBRR_vs_UHRR",
+        "claim_id": "bulk.pathway.psoriasis_lesional_vs_healthy",
         "tier": "associative",
         "modality": "bulk RNA-seq",
         "analysis": "pathway_enrichment",
-        "text": "Pathway enrichment found 80 term(s) for HBRR vs UHRR.",
+        "text": "Pathway enrichment found 73 term(s) for psoriasis_lesional vs healthy.",
         "ledger_node_id": "ledger://bulk/pathway_enrichment"
       },
       {
-        "claim_id": "bulk.gsea.HBRR_vs_UHRR",
+        "claim_id": "bulk.gsea.psoriasis_lesional_vs_healthy",
         "tier": "associative",
         "modality": "bulk RNA-seq",
         "analysis": "gsea_preranked",
-        "text": "Preranked GSEA generated ranked pathway support for HBRR vs UHRR.",
+        "text": "Preranked GSEA identified 633 exploratory pathway(s) at FDR < 0.25 for psoriasis_lesional vs healthy.",
         "ledger_node_id": "ledger://bulk/pathway_enrichment"
       },
       {
@@ -272,7 +263,7 @@
         "tier": "descriptive",
         "modality": "bulk RNA-seq",
         "analysis": "power",
-        "text": "Approximate bulk RNA power ranged from 57% to 57% across analyzable contrasts.",
+        "text": "Approximate bulk RNA power ranged from 100% to 100% across analyzable contrasts.",
         "ledger_node_id": "ledger://bulk/differential_expression"
       },
       {
@@ -288,7 +279,7 @@
         "tier": "associative",
         "modality": "integrated synthesis",
         "analysis": "integration_limitations",
-        "text": "These integrated results are associative and do not establish causality or direct regulation; cross-analysis agreement prioritizes candidates for independent experimental validation rather than proving a mechanism. Approximate statistical power ranged from 0.568 to 0.568 across contrasts.",
+        "text": "These integrated results are associative and do not establish causality or direct regulation; cross-analysis agreement prioritizes candidates for independent experimental validation rather than proving a mechanism. Approximate statistical power ranged from 1.0 to 1.0 across contrasts.",
         "ledger_node_id": "ledger://report/biological_synthesis"
       }
     ]
@@ -297,13 +288,13 @@
     "schema": "s14.reproducibility_capsule.v2",
     "verification_status": "verified_portable",
     "raw_verifier_status": "warning",
-    "files_checked": 44,
+    "files_checked": 54,
     "relocated_inputs_sha256_matched": "1/1",
     "ro_crate_present": true,
     "memory_snapshot_present": true,
     "memory_snapshot_integrity": "ok",
-    "workflow_hash": "1bdec8d3ba051cec44f49b09c14a6f9dd6c992e614d71f5ae7d206fb178901fe",
-    "report_html_bytes": 5546035,
-    "capsule_zip_bytes": 5471822
+    "workflow_hash": "ace09252eeb2a6ff96efea2bccd72bb6d01d43005f0f2692fcc4e427eff290fe",
+    "report_html_bytes": 6773362,
+    "capsule_zip_bytes": 8042776
   }
 }

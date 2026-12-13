@@ -272,3 +272,42 @@ def test_genome_arch_escalations_mark_agent_parameter_checkpoint():
     assert len(escalation_contexts) >= 3
     for keys in escalation_contexts:
         assert "agent_parameter_checkpoint" in keys
+
+
+def test_public_atlas_cp25_policy_is_fail_closed_and_bulk_matrix_uses_independent_donors(tmp_path):
+    """Regression guard: atlas CP 2.5 must never blindly override to independent replicates,
+    and 01_bulk_rna_matrix must use independent human donors (GSE121212), not SEQC pools."""
+    from scripts.fetch_public_atlas_datasets import (
+        GSE121212_HEALTHY_DONORS,
+        GSE121212_PSORIASIS_LESIONAL_DONORS,
+    )
+    from scripts.run_public_modality_atlas import _build_modality_spec, _choose_checkpoint
+
+    opts = [
+        "Paired biological replicates — model matched donor/unit block",
+        "Yes — they are independent biological replicates",
+        "No — technical replicates; merge by biological unit",
+        "Not sure — stop and provide a sample sheet",
+    ]
+    # Unspecified cp25_policy must fail closed (never silently confirm independence).
+    assert "Not sure" in _choose_checkpoint(2.5, "CP 2.5", opts, {})
+    assert "Not sure" in _choose_checkpoint(2.5, "CP 2.5", opts, {"cp25_policy": None})
+    assert "Paired biological replicates" in _choose_checkpoint(
+        2.5, "CP 2.5", opts, {"cp25_policy": "paired"}
+    )
+    assert "technical replicates" in _choose_checkpoint(
+        2.5, "CP 2.5", opts, {"cp25_policy": "technical"}
+    )
+
+    spec = _build_modality_spec("01_bulk_rna_matrix", tmp_path, {})
+    assert spec["cp25_policy"] is None
+    assert spec["replicate_col"] == "donor_id"
+    healthy = set(spec["groups"]["healthy"])
+    pso = set(spec["groups"]["psoriasis_lesional"])
+    assert len(healthy) == len(GSE121212_HEALTHY_DONORS) == 38
+    assert len(pso) == len(GSE121212_PSORIASIS_LESIONAL_DONORS) == 28
+    # Strictly disjoint donors across arms (zero patient overlap).
+    h_donors = {spec["sample_metadata"][s]["donor_id"] for s in healthy}
+    p_donors = {spec["sample_metadata"][s]["donor_id"] for s in pso}
+    assert h_donors.isdisjoint(p_donors)
+

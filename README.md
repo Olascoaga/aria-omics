@@ -98,7 +98,7 @@ Launch `aria` to drive interactive intake, design confirmation checkpoints (`CP1
 
 ## Multi-Omics Output Gallery
 
-Every figure below is an **unmodified ARIA publication output** (emitted simultaneously as `300-DPI PNG` + editable vector `SVG`) generated on **100% public GEO / ENCODE cohorts (`GRCh38`)** at **`$0.00` cloud LLM spend** using ARIA's local inference routing. Full run walkthroughs and receipts for all **13 public vignettes** are documented in [`docs/vignettes/`](docs/vignettes/README.md).
+Every figure below is an **unmodified ARIA publication output** (emitted simultaneously as `300-DPI PNG` + editable vector `SVG`) generated on **100% public GEO / ENCODE cohorts (`GRCh38`)** at **`$0.00` cloud LLM spend** using ARIA's local inference routing. Full run walkthroughs and receipts for all **14 public vignettes** are documented in [`docs/vignettes/`](docs/vignettes/README.md).
 
 <p align="center">
   <img src="docs/assets/fig_multiomics_gallery.png" alt="ARIA Multi-Omics Public Atlas Output Gallery — Cross-Modal Starburst, Paired 10x Multiome WNN UMAP, Hi-C Contact Map and TADs, A/B Compartments and Insulation, and Bulk ATAC-seq Volcano" width="100%"/>
@@ -292,7 +292,7 @@ aria_<timestamp>_<slug>_<id>/
 | Area | Key Guides |
 | :--- | :--- |
 | **Getting Started** | [Documentation Hub](docs/README.md) · [Installation Guide](docs/INSTALLATION.md) · [CLI & Headless Guide](docs/CLI_AND_HEADLESS.md) · [Control Center Guide](docs/CONTROL_CENTER.md) |
-| **Public Atlas Vignettes** | [13 Reproducible Public Vignettes](docs/vignettes/README.md) (`Bulk RNA`, `scRNA`, `scATAC`, `Bulk ATAC + TOBIAS`, `ChIP`, `CUT&RUN`, `CUT&TAG`, `Hi-C`, `Paired Multiome`, `Cross-Modal`, `Cross-Model`, `Benchmarks`) |
+| **Public Atlas Vignettes** | [14 Reproducible Public Vignettes](docs/vignettes/README.md) (`Bulk RNA`, `scRNA`, `scATAC`, `Bulk ATAC + TOBIAS`, `ChIP`, `CUT&RUN`, `CUT&TAG`, `Hi-C`, `Paired Multiome`, `Cross-Modal`, `Cross-Model`, `Benchmarks`, `SEQC QC / CP 2.5`) |
 | **Architecture & Governance** | [Architecture Overview](docs/architecture/overview.md) · [Code Dependency Graph](docs/architecture/code_graph.md) · [Reporting & Claim Governance](docs/architecture/reporting_and_outputs.md) · [Biological Synthesis](docs/architecture/biological_synthesis.md) · [HypothesisAgent Quarantine](docs/architecture/hypothesis_agent.md) |
 | **Validation & Benchmarks** | [Validation Status](docs/validation_status.md) · [Preprint-v1 Evidence Freeze](docs/architecture/preprint_freeze_v1.md) · [Benchmark Hub](docs/benchmark_results/README.md) · [External Benchmarks (`v4.9.0`)](docs/benchmark_results/external_benchmarks_v49/README.md) |
 | **Workflow Guides & Releases** | [Bulk RNA](docs/workflows/bulk_rna.md) · [scRNA](docs/workflows/scrna.md) · [Pseudobulk](docs/workflows/pseudobulk_scrna.md) · [Chromatin](docs/workflows/chromatin_roadmap.md) · [Paired Multiome](docs/workflows/integration_roadmap.md) · [Changelog](CHANGELOG.md) · [v4.9.7 Release Notes](docs/release_notes_v4.9.7.md) |

@@ -44,6 +44,8 @@ from scripts.fetch_public_atlas_datasets import (  # noqa: E402
     ALL_MODALITY_IDS,
     ATLAS_CHROMS,
     DEFAULT_ATLAS_ROOT,
+    GSE121212_HEALTHY_DONORS,
+    GSE121212_PSORIASIS_LESIONAL_DONORS,
     ensure_references,
     provision_modality,
 )
@@ -176,38 +178,41 @@ def _build_modality_spec(
     p = lambda name: str((workspace_dir / name).resolve())
 
     if mod_id == "01_bulk_rna_matrix":
-        samples = [
-            ("UHRR_rep1", "UHRR", "rep1"),
-            ("UHRR_rep2", "UHRR", "rep2"),
-            ("UHRR_rep3", "UHRR", "rep3"),
-            ("UHRR_rep4", "UHRR", "rep4"),
-            ("HBRR_rep1", "HBRR", "rep1"),
-            ("HBRR_rep2", "HBRR", "rep2"),
-            ("HBRR_rep3", "HBRR", "rep3"),
-            ("HBRR_rep4", "HBRR", "rep4"),
-        ]
-        smeta = {s: {"condition": c, "replicate": r} for s, c, r in samples}
+        healthy_ids = list(GSE121212_HEALTHY_DONORS)
+        pso_ids = list(GSE121212_PSORIASIS_LESIONAL_DONORS)
+        all_ids = healthy_ids + pso_ids
+        smeta = {}
+        for sid in healthy_ids:
+            donor = sid.removesuffix("_healthy")
+            smeta[sid] = {"condition": "healthy", "donor_id": donor}
+        for sid in pso_ids:
+            donor = sid.removesuffix("_lesional")
+            smeta[sid] = {"condition": "psoriasis_lesional", "donor_id": donor}
         return {
             "question": (
-                "Compare Human Brain Reference RNA (HBRR) versus Universal Human "
-                "Reference RNA (UHRR) across the four SEQC/MAQC-III BGI biological "
-                "replicates per group (GEO GSE47792) on Homo sapiens (hg38). "
-                "Perform library QC, pyDESeq2 differential expression (HBRR versus "
-                "UHRR), ORA and prerank GSEA pathway enrichment, and report "
-                "transcriptome-wide concordance without causal extrapolation."
+                "Compare lesional psoriasis skin versus healthy control skin across "
+                "66 independent human donors (28 psoriasis patients versus 38 healthy "
+                "controls, one skin biopsy per unique donor; GEO GSE121212) on Homo "
+                "sapiens (hg38). Perform library QC, pyDESeq2 differential expression "
+                "(psoriasis_lesional versus healthy), ORA and prerank GSEA pathway "
+                "enrichment, and report associative transcriptional differences "
+                "without causal extrapolation."
             ),
-            "library_types": {p("seqc_uhrr_vs_hbrr_counts.tsv"): "bulk_RNA"},
+            "library_types": {p("gse121212_psoriasis_vs_healthy_counts.tsv"): "bulk_RNA"},
             "geo_data_type": "bulk_RNA",
             "groups": {
-                "UHRR": [s for s, c, _ in samples if c == "UHRR"],
-                "HBRR": [s for s, c, _ in samples if c == "HBRR"],
+                "healthy": healthy_ids,
+                "psoriasis_lesional": pso_ids,
             },
-            "comparisons": [["HBRR", "UHRR"]],
+            "comparisons": [["psoriasis_lesional", "healthy"]],
             "condition_col": "condition",
-            "replicate_col": "replicate",
-            "sample_ids": [s for s, _, _ in samples],
+            "replicate_col": "donor_id",
+            "sample_ids": all_ids,
             "sample_metadata": smeta,
             "extra_exp_context": {},
+            # All 66 samples are unique human donors without _repN suffixes; fail closed
+            # if CP 2.5 ever unexpectedly triggers.
+            "cp25_policy": None,
         }
 
     if mod_id == "02_bulk_rna_raw_fastq":
@@ -249,6 +254,8 @@ def _build_modality_spec(
             "sample_ids": [s for s, _, _ in samples],
             "sample_metadata": smeta,
             "extra_exp_context": {},
+            # GSE52778 pairs each of 4 primary donor cell lines across untreated & dex arms.
+            "cp25_policy": "paired",
         }
 
     if mod_id == "03_scrna_multidonor":
@@ -397,6 +404,8 @@ def _build_modality_spec(
                 "min_replicates_per_condition": 3,
                 "footprint_min_replicates_per_condition": 3,
             },
+            # ENCODE independent cell-line biological replicate cultures carrying _repN suffixes.
+            "cp25_policy": "independent_culture_replicates",
         }
 
     if mod_id == "06_chip_seq":
@@ -452,6 +461,8 @@ def _build_modality_spec(
                 "gtf_path": str(refs["hg38_chr_gtf"]),
                 "gtf": str(refs["hg38_chr_gtf"]),
             },
+            # ENCODE independent cell-line biological replicate cultures carrying _repN suffixes.
+            "cp25_policy": "independent_culture_replicates",
         }
 
     if mod_id == "07_cut_and_run_spikein":
@@ -606,6 +617,8 @@ def _build_modality_spec(
                 "gtf_path": str(refs["hg38_full_ucsc_gtf"]),
                 "gtf": str(refs["hg38_full_ucsc_gtf"]),
             },
+            # RPE-1 independent cell-line biological replicate cultures carrying _repN suffixes.
+            "cp25_policy": "independent_culture_replicates",
         }
 
     if mod_id == "10_paired_multiome":
@@ -714,6 +727,8 @@ def _build_modality_spec(
                 "gtf_path": str(refs["hg38_chr_gtf"]),
                 "gtf": str(refs["hg38_chr_gtf"]),
             },
+            # ENCODE matched cell-line biological replicate cultures carrying _repN suffixes.
+            "cp25_policy": "independent_culture_replicates",
         }
 
     raise ValueError(f"Unsupported modality_id: {mod_id}")
@@ -773,7 +788,29 @@ def _choose_checkpoint(cp_num: Any, question: str, options: list[str], spec: dic
     if cp_num == 2.4:
         return match("ignore batch") or match("no") or opts[0]
     if cp_num == 2.5:
-        return match("independent biological replicates") or opts[0]
+        policy = str(spec.get("cp25_policy") or "").strip().lower()
+        if policy == "paired":
+            return (
+                match("paired biological replicates")
+                or match("not sure")
+                or match("cancel")
+                or opts[-1]
+            )
+        if policy == "technical":
+            return (
+                match("technical replicates")
+                or match("not sure")
+                or match("cancel")
+                or opts[-1]
+            )
+        if policy == "independent_culture_replicates":
+            return (
+                match("independent biological replicates")
+                or match("not sure")
+                or opts[-1]
+            )
+        # Fail closed by default: never silently override CP 2.5 to independent replicates.
+        return match("not sure") or match("cancel") or opts[-1]
     if cp_num == 2.6:
         return match("proceed") or opts[0]
     if cp_num == 2:
@@ -1229,13 +1266,24 @@ def _write_vignette(receipt: dict[str, Any]) -> Path:
         f"- **End-to-End Status:** `{receipt['status']}` (`verify_reproducible_capsule == \"{cap['verification_status']}\"`)",
         f"- **Wall-Clock Runtime:** `{receipt['elapsed_seconds']:.1f} s`",
         "",
-        "## 1. Dataset Characteristics & Public Provenance",
-        "",
-        f"{ds['design_summary']}.",
-        "",
-        "| Payload File | Size (Bytes) | SHA-256 Checksum |",
-        "|---|---:|---|",
     ]
+    if mid == "01_bulk_rna_matrix":
+        lines.extend(
+            [
+                "> **Design Note (SEQC Relocated):** An earlier version of this vignette ran on SEQC/MAQC-III (`GEO GSE47792`, BGI libraries `A_1–A_4` vs `B_1–B_4`), which are technical library preparations from two pooled reference RNAs rather than independent human donors (and where the legacy headless script overrode ARIA's `CP 2.5` technical-replicate alert). Differential inference is now demonstrated here on 66 strictly independent human donors (`GEO GSE121212`), while SEQC is preserved in its proper role—library QC, orthogonal technical concordance, and ARIA's live fail-closed `CP 2.5` anti-pseudoreplication gate—in [`14_seqc_technical_qc_and_concordance.md`](./14_seqc_technical_qc_and_concordance.md).",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "## 1. Dataset Characteristics & Public Provenance",
+            "",
+            f"{ds['design_summary']}.",
+            "",
+            "| Payload File | Size (Bytes) | SHA-256 Checksum |",
+            "|---|---:|---|",
+        ]
+    )
     for vf in ds.get("verified_files", []):
         fname = vf.get("filename") or Path(vf["file"]).name
         lines.append(f"| `{fname}` | `{vf['size_bytes']:,}` | `{vf['sha256'][:24]}...` |")
@@ -1435,6 +1483,20 @@ def _refresh_global_status(live_state: dict[str, str]) -> None:
                 + (f"[`{it['modality_id']}.md`](./{it['modality_id']}.md) |" if it.get("vignette_md") else "`-` |")
                 for it in summary_items
             ],
+            "",
+            "> **Experimental Unit Scope Note:** Vignettes `01`, `03`, `04`, and `10` use independent or multi-donor human cohorts (`GSE121212`, `GSE96583`, `GSE278576`); `02` uses paired primary human donor airway cell lines (`GSE52778`, modeled with `~ donor + condition` in `c1_public_fastq_e2e` and fixed headless policy); `05`, `06`, `07`, `08`, `09`, and `11` use independent biological cell-line culture replicates (ENCODE `K562`/`GM12878`, `U2OS`, `H1`, `RPE-1`). The SEQC/MAQC-III reference pools (`GSE47792`, `A_1–A_4` vs `B_1–B_4` technical library replicates) are documented separately in Vignette [`14_seqc_technical_qc_and_concordance.md`](./14_seqc_technical_qc_and_concordance.md) for technical QC, orthogonal concordance, and live `CP 2.5` anti-pseudoreplication governance.",
+            "",
+            "## Cross-Model Equivalence & Commercial API Cost Benchmark (`30 / 30` Cells)",
+            "",
+            "Vignette [`12_cross_model_equivalence.md`](./12_cross_model_equivalence.md) evaluates ARIA's model-invariance hypothesis (`Claim 6` / `ADR-011`) across `30` end-to-end `(model × modality)` executions comparing local `Tantalus` (`$0.00`), local WSL system-tool harnesses (`Claude Sonnet 5.5`, `GPT-5.6-Sol`, `Gemini 4 Carbon`, `$0.00` cash spend), and direct commercial REST APIs (`anthropic/claude-sonnet-5-5` `$0.6718` total across `7` workflows; `openai/gpt-5.6-sol` `$0.7890` total across `7` workflows). Full per-cell receipts and live dashboard reside in [`../benchmark_results/cross_model_equivalence/STATUS.md`](../benchmark_results/cross_model_equivalence/STATUS.md).",
+            "",
+            "## 40-Capsule Governed vs. Uncontracted `CodeAct` Benchmark (`ADR-083` Tier 1)",
+            "",
+            "Vignette [`13_governed_vs_uncontracted_benchmark.md`](./13_governed_vs_uncontracted_benchmark.md) evaluates `aria_governed`, `aria_locked_manifest`, `aria_zero_llm_deterministic`, and `uncontracted_codeact_baseline` across `40` deterministic multi-omics benchmark capsules (`5` archetypes × `8` capsules: design/confounding governance, donor pseudobulk vs cell pseudoreplication, epistemic claim & causal licensing, sequencer/modality boundary abstention, and scrubbed-ID `DerivedQueryPlan` relational reasoning), paired with a 20-seed `800`-run sensitivity sweep (`../benchmark_results/v49_comparative_benchmark/comparative_benchmark_v49.json`).",
+            "",
+            "## SEQC/MAQC-III Technical QC, Orthogonal Concordance & `CP 2.5` Anti-Pseudoreplication (`GEO GSE47792`)",
+            "",
+            "Vignette [`14_seqc_technical_qc_and_concordance.md`](./14_seqc_technical_qc_and_concordance.md) demonstrates the proper scientific scope for SEQC/MAQC-III `A_1–A_4` (UHRR) vs `B_1–B_4` (HBRR) technical library replicates: (i) live fail-closed `CP 2.5` governance collapsing 8 technical libraries into `n=1` biological pool per group (`nominal_residual_df = 0`, blocking invalid DE inference at `CP 2.6`), and (ii) within-pool technical QC alongside ARIA's verified TaqMan qPCR, 5-site cross-laboratory, and ERCC spike-in concordance receipts.",
             "",
         ]
     )
