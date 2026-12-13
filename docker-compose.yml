@@ -1,0 +1,29 @@
+# Cross-platform launcher for ARIA Web Workspace (macOS, Windows, Linux).
+#
+# Option 1 — Prebuilt GHCR image (zero Conda or local build required):
+#   docker compose up
+#   -> Open http://localhost:8765 in your browser.
+#
+# Option 2 — Build locally from a git checkout:
+#   docker build -f docker/Dockerfile.base -t aria-base:local .
+#   docker build -f docker/Dockerfile.rna  -t aria-rna:local .
+#   ARIA_IMAGE=aria-rna:local docker compose up --no-build
+
+services:
+  aria-web:
+    image: ${ARIA_IMAGE:-ghcr.io/olascoaga/aria-omics:rna}
+    ports:
+      - "${ARIA_WEB_PORT:-8765}:8765"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - ARIA_AIR_GAPPED=${ARIA_AIR_GAPPED:-0}
+    volumes:
+      - ./aria-data:/work
+      - aria_home:/home/mambauser/.aria
+    command: ["aria", "web", "--host", "0.0.0.0", "--port", "8765", "--no-open"]
+
+volumes:
+  aria_home:

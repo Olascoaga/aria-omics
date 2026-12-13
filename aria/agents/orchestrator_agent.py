@@ -450,6 +450,20 @@ class OrchestratorAgent(BaseAgent):
                 intent["raw_user_question"] = raw_q
                 intent["reproducible_mode"] = True
                 intent["zero_llm_replay"] = True
+            elif context.get("zero_llm_replay"):
+                raw_q = str(context.get("user_question") or "")
+                intent = {
+                    "analysis_type": "differential",
+                    "biological_entities": [],
+                    "comparison": "",
+                    "key_modalities_needed": ["RNA"],
+                    "complexity": "moderate",
+                    "summary": raw_q[:240],
+                    "user_question": raw_q,
+                    "raw_user_question": raw_q,
+                    "reproducible_mode": bool(context.get("reproducible_mode", True)),
+                    "zero_llm_replay": True,
+                }
             else:
                 intent = self._parse_question(
                     context["user_question"], llm=session.llm_provider
@@ -603,6 +617,8 @@ class OrchestratorAgent(BaseAgent):
         )
 
         # ── v4.0: Iniciar máquina de estados del DesignAgent ────────────
+        if (session.context or {}).get("zero_llm_replay"):
+            exp_context["zero_llm_replay"] = True
         if (session.context or {}).get("replayed_decision_manifest"):
             replayed = session.context["replayed_decision_manifest"]
             exp_context["replayed_decision_manifest"] = replayed
@@ -1828,20 +1844,38 @@ class OrchestratorAgent(BaseAgent):
   "rationale": "brief explanation"
 }''',
         )
-        try:
-            session = self._get_session(experiment_id)
-            with use_egress_policy(session.egress_policy):
-                plan = self.think_structured(
-                    prompt,
-                    system=system_with_untrusted_boundary(ORCHESTRATOR_SYSTEM),
-                    schema_hint="Return analysis plan as JSON.",
-                    llm=session.llm_provider,
-                )
-            if not plan or "steps" not in plan:
-                raise ValueError("Invalid plan from LLM")
-        except Exception as e:
-            log.warning(f"LLM plan generation failed: {e}. Using fallback plan.")
+        if exp_context.get("zero_llm_replay") or (self._get_session(experiment_id).context or {}).get("zero_llm_replay"):
             plan = self._fallback_plan(exp_context)
+            session = self._get_session(experiment_id)
+            design_obj = exp_context.get("design") or {}
+            raw_comps = (
+                exp_context.get("comparisons")
+                or design_obj.get("comparisons")
+                or (design_obj.get("pseudobulk") or {}).get("comparisons")
+                or (session.context or {}).get("comparisons")
+                or []
+            )
+            if raw_comps and not plan.get("contrasts"):
+                plan["contrasts"] = [
+                    {"numerator": str(c[0]), "denominator": str(c[1])}
+                    for c in raw_comps
+                    if isinstance(c, (list, tuple)) and len(c) == 2
+                ]
+        else:
+            try:
+                session = self._get_session(experiment_id)
+                with use_egress_policy(session.egress_policy):
+                    plan = self.think_structured(
+                        prompt,
+                        system=system_with_untrusted_boundary(ORCHESTRATOR_SYSTEM),
+                        schema_hint="Return analysis plan as JSON.",
+                        llm=session.llm_provider,
+                    )
+                if not plan or "steps" not in plan:
+                    raise ValueError("Invalid plan from LLM")
+            except Exception as e:  # aria: allow-broad-except fallback to deterministic plan when LLM fails
+                log.warning(f"LLM plan generation failed: {e}. Using fallback plan.")
+                plan = self._fallback_plan(exp_context)
 
         if paired_multiome:
             plan["integration_needed"] = True

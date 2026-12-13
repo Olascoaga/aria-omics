@@ -24,6 +24,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import uuid
 import fcntl
 from pathlib import Path
@@ -130,6 +131,7 @@ class EnvironmentManager:
         # set is fixed for the life of the process, so this is memoized once.
         self._env_cache: dict[str, bool] | None = None
         self._env_cache_key: str | None = None
+        self._named_conda_envs: set[str] = set()
 
     # ── Public interface ──────────────────────────────────────────────────
 
@@ -223,15 +225,13 @@ class EnvironmentManager:
                 params_sha256 + "\n"
             )
 
-            cmd = [
-                "conda", "run",
-                "--no-capture-output",   # let heavy C logs go to system stderr
-                "-n", env_name,
-                "python",
-                str(resolved_script),
-                str(input_file),
-                str(output_file),
-            ]
+            cmd = self._build_stack_command(
+                stack=stack,
+                env_name=env_name,
+                resolved_script=resolved_script,
+                input_file=input_file,
+                output_file=output_file,
+            )
 
             log.debug(f"Running {resolved_script.name} in {env_name} "
                       f"(timeout={max_time}s)")
@@ -490,6 +490,45 @@ class EnvironmentManager:
                 except Exception:
                     pass
 
+    @classmethod
+    def _sealed_container_stack(cls) -> str | None:
+        """Return the active stack key inside a sealed per-modality ARIA image.
+
+        Official ARIA Dockerfiles (``docker/Dockerfile.<stack>``) install one
+        validated scientific environment into the container's base interpreter
+        and stamp ``ARIA_IMAGE_KIND=<stack>``. Only that exact matching stack
+        is considered present; every other stack still fails closed.
+        """
+        kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        return kind if kind in cls.STACKS else None
+
+    def _build_stack_command(
+        self,
+        *,
+        stack: str,
+        env_name: str,
+        resolved_script: Path,
+        input_file: Path,
+        output_file: Path,
+    ) -> list[str]:
+        named = getattr(self, "_named_conda_envs", set()) or set()
+        if self._sealed_container_stack() == stack and env_name not in named:
+            return [
+                sys.executable,
+                str(resolved_script),
+                str(input_file),
+                str(output_file),
+            ]
+        return [
+            "conda", "run",
+            "--no-capture-output",   # let heavy C logs go to system stderr
+            "-n", env_name,
+            "python",
+            str(resolved_script),
+            str(input_file),
+            str(output_file),
+        ]
+
     def check_environments(self) -> dict[str, bool]:
         """
         Check which ARIA Conda environments are installed on this system.
@@ -497,14 +536,15 @@ class EnvironmentManager:
         Returns:
             dict mapping stack name -> True if env exists, False otherwise
         """
+        sealed_stack = self._sealed_container_stack()
         if not self._conda_ok:
-            return {stack: False for stack in self.STACKS}
+            return {stack: (stack == sealed_stack) for stack in self.STACKS}
 
         # Memoize per process (F-ENG-PERF): enumerating conda envs spawns a
         # subprocess, and run_in_stack used to do it on every dispatch. ARIA's
         # env set does not change mid-run (SetupAgent installs before dispatch,
         # by name, with no aliasing — see B12), so a stable cache key is enough.
-        cache_key = "process"
+        cache_key = f"process:{sealed_stack or ''}"
         if self._env_cache is not None and self._env_cache_key == cache_key:
             return dict(self._env_cache)
 
@@ -515,8 +555,9 @@ class EnvironmentManager:
             )
             data         = json.loads(result.stdout)
             installed    = {Path(e).name for e in data.get("envs", [])}
+            self._named_conda_envs = set(installed)
             envs = {
-                stack: self.STACKS[stack] in installed
+                stack: (self.STACKS[stack] in installed) or (stack == sealed_stack)
                 for stack in self.STACKS
             }
             self._env_cache = dict(envs)
@@ -524,7 +565,7 @@ class EnvironmentManager:
             return envs
         except Exception as e:
             log.warning(f"Could not enumerate Conda environments: {e}")
-            return {stack: False for stack in self.STACKS}
+            return {stack: (stack == sealed_stack) for stack in self.STACKS}
 
     def get_status_report(self) -> dict:
         """

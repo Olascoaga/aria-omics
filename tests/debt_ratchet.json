@@ -6,7 +6,7 @@
     "v4.9.4": {"unannotated_broad_except": 507, "silent_broad_except": 148, "zip_without_strict": 67, "functions_over_300_lines": 33}
   },
   "limits": {
-    "unannotated_broad_except": {"max": 313, "slack": 0, "adr": null},
+    "unannotated_broad_except": {"max": 312, "slack": 0, "adr": null},
     "silent_broad_except": {"max": 99, "slack": 0, "adr": null},
     "zip_without_strict": {"max": 0, "slack": 0, "adr": null},
     "functions_over_300_lines": {"max": 35, "slack": 0, "adr": null, "note": "D6 decomposition plan targets these; lower as functions are split."}

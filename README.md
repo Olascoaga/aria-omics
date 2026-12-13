@@ -182,19 +182,31 @@ All **19 / 19** automated machine lanes in [`docs/benchmark_results/preprint_v1/
 
 ## Quick Start
 
-ARIA targets **Ubuntu 22.04+ / WSL2** with **Python 3.11** and committed Linux `linux-64` scientific locks.
+> **New to bioinformatics or using macOS / Windows?** You do **not** need Conda, YAML editing, or even an AI API key to try ARIA. Choose whichever path fits your machine:
 
-### 1. Guided workstation setup
+### Path 1 — Zero-Setup Browser UI via Docker (macOS, Windows & Linux)
+
+Requires only [Docker Desktop](https://www.docker.com/products/docker-desktop/). Runs ARIA's sealed RNA scientific stack and opens a drag-and-drop browser interface on your machine:
+
+```bash
+docker run --rm -p 8765:8765 -v "$PWD:/work" \
+  ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+```
+
+Then open **`http://localhost:8765`** in your browser — click **Quick 1-Min Demo** (zero API key required), drag & drop a gene count spreadsheet (`.tsv`/`.csv`) with the interactive group/donor table, or click **Configure AI / Ollama** in the top bar. You can also launch with `docker compose up` from a cloned repo. *(Or run the 1-minute offline demo directly: `docker run --rm ghcr.io/olascoaga/aria-omics:rna aria demo --auto --no-open`.)*
+
+### Path 2 — Guided Workstation Setup (Ubuntu 22.04+ / WSL2)
+
 ```bash
 git clone https://github.com/Olascoaga/aria-omics.git
 cd aria-omics
 bash install.sh
 conda activate aria-env
-aria doctor --smoke
-aria
+aria demo               # 1-minute guided walkthrough (zero API key needed)
+aria web                # Local drag-and-drop browser interface (http://localhost:8765)
 ```
 
-### 2. Fast source install (recommended when Conda / Miniforge is already present)
+### Path 3 — Fast Source Install (when Conda / Miniforge is already present)
 
 > **You do NOT need to install all 9 environments.** For Bulk RNA matrices and scRNA-seq (`.h5ad` / 10x), **1 scientific environment (`aria-rna-env`)** is all you need — installed in one command from its `@EXPLICIT` lockfile. Additional modality stacks (raw FASTQ, ATAC/ChIP, Multiome, Hi-C) install on demand or anytime via `aria setup <profile>`.
 
@@ -202,9 +214,10 @@ aria
 conda create -n aria-env python=3.11 -y
 conda activate aria-env
 python -m pip install -e '.[tui]'
-aria setup rna        # 1 env: covers Bulk RNA matrices + scRNA-seq + pseudobulk DE
-aria doctor --smoke
-aria
+aria init               # Guided wizard: Claude, OpenAI, Gemini, local Ollama, or Offline Demo
+aria setup rna          # 1 env: covers Bulk RNA matrices + scRNA-seq + pseudobulk DE
+aria demo               # Try a 1-minute governed analysis + audited report.html
+aria web                # Open the drag-and-drop browser workspace (or `aria` for TUI)
 ```
 
 Add other modality stacks only when you need them:
@@ -220,6 +233,9 @@ aria setup raw-rna    # Raw FASTQ RNA alignment/quantification (STAR / kb-python
 ### Launch Modes & Reproducibility Utilities
 
 ```bash
+aria web                    # Friendly local drag-and-drop browser workspace (http://localhost:8765)
+aria demo [--pseudorep]     # 1-minute guided demo (no API key required; --pseudorep shows CP 2.5 block)
+aria init                   # Guided AI setup wizard (Claude, OpenAI, Gemini, local Ollama, or Offline)
 aria                        # Interactive Textual Control Center (intake, checkpoints, RunLedger, artifacts)
 aria setup [profile]        # Install lock-pinned scientific stacks on demand (defaults to `rna`)
 aria --classic-tui          # Classic Rich terminal prompt flow

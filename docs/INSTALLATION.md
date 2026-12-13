@@ -1,9 +1,26 @@
 # Installing ARIA
 
-ARIA currently targets **Ubuntu or WSL2**, **Python 3.11**, and Linux `linux-64`
+## Fastest Start (macOS, Windows, or Linux — Zero Bioinformatics Setup)
+
+If you have [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and want to try ARIA right away without installing Conda, Python, or system libraries:
+
+```bash
+docker run --rm -p 8765:8765 -v "$PWD:/work" \
+  ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+```
+
+Then open **`http://localhost:8765`** in your browser. You can click **Quick 1-Min Demo** immediately (no AI API key needed), drag & drop your own count table with the built-in group/donor editor, or configure Claude, OpenAI, Gemini, or local Ollama from the top-right **Configure AI / Ollama** button.
+
+Alternatively, clone this repository and run `docker compose up`.
+
+---
+
+## Native Linux / WSL2 Installation
+
+Native workstation installs target **Ubuntu or WSL2**, **Python 3.11**, and Linux `linux-64`
 Conda environments. Other Linux distributions may work, but the committed exact
-locks and automated validation are Linux-specific. Native Windows and macOS are
-not release-validated installation targets.
+locks and automated validation are Linux-specific. For native macOS or Windows
+workstations, use the Docker container path above.
 
 ## Choose the snapshot first
 
@@ -81,8 +98,10 @@ After it finishes:
 
 ```bash
 conda activate aria-env
+aria demo               # 1-minute guided demo (no API key required)
+aria web                # Local browser workspace (drag & drop files)
+aria init               # Re-configure Claude, OpenAI, Gemini, or local Ollama anytime
 aria doctor --smoke
-aria doctor --llm
 aria
 ```
 

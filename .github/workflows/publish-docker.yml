@@ -1,0 +1,62 @@
+name: Publish ARIA Docker Images (GHCR)
+
+# Publishes the sealed, reproducible ARIA RNA container image to GitHub
+# Container Registry (`ghcr.io/<owner>/aria-omics:rna` and version tags) so
+# macOS, Windows, and Linux users can launch `aria web` or `aria demo` with one
+# command and zero local Conda setup.
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-rna-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image tags & lock digest
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          ENV_SHA=$(sha256sum envs/aria-rna-env.yml | cut -d' ' -f1)
+          echo "repo=ghcr.io/${OWNER_LOWER}/aria-omics" >> "$GITHUB_OUTPUT"
+          echo "env_sha=${ENV_SHA}" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG_VER="${GITHUB_REF_NAME}"
+            echo "version_tag=${TAG_VER}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version_tag=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build common base image
+        run: |
+          docker build -f docker/Dockerfile.base -t aria-base:publish \
+            --build-arg ARIA_IMAGE_REVISION="${GITHUB_SHA}" .
+
+      - name: Build and push RNA image (works for `aria web`, `aria demo`, `aria`)
+        run: |
+          REPO="${{ steps.meta.outputs.repo }}"
+          VER="${{ steps.meta.outputs.version_tag }}"
+          docker build -f docker/Dockerfile.rna \
+            --build-arg ARIA_BASE_IMAGE=aria-base:publish \
+            --build-arg ARIA_IMAGE_ENV_SHA="${{ steps.meta.outputs.env_sha }}" \
+            -t "${REPO}:rna" \
+            -t "${REPO}:rna-${VER}" \
+            -t "${REPO}:latest" .
+          docker run --rm "${REPO}:rna" aria demo --pseudorep --auto --no-open
+          docker push "${REPO}:rna"
+          docker push "${REPO}:rna-${VER}"
+          docker push "${REPO}:latest"

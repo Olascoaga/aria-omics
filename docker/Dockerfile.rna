@@ -7,8 +7,14 @@
 #     --build-arg ARIA_IMAGE_REVISION=$(git rev-parse HEAD) .
 #   docker build -f docker/Dockerfile.rna -t aria-rna:local \
 #     --build-arg ARIA_IMAGE_ENV_SHA=$(sha256sum envs/aria-rna-env.yml | cut -d' ' -f1) .
+# Run local browser UI (Mac / Windows / Linux, zero Conda setup):
+#   docker run --rm -p 8765:8765 -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria \
+#     ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+# Run 1-minute offline demo:
+#   docker run --rm -v "$HOME/.aria":/home/mambauser/.aria \
+#     ghcr.io/olascoaga/aria-omics:rna aria demo --auto --no-open
 # Run TUI:
-#   docker run --rm -it -v "$PWD":/work -v "$HOME/.aria":/root/.aria aria-rna:local aria
+#   docker run --rm -it -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria aria-rna:local aria
 ARG ARIA_BASE_IMAGE=aria-base:local
 FROM ${ARIA_BASE_IMAGE}
 
@@ -33,5 +39,6 @@ LABEL org.opencontainers.image.title="aria-rna" \
       org.opencontainers.image.description="ARIA scRNA/bulk-RNA reproducible image"
 
 WORKDIR /work
+EXPOSE 8765
 ENTRYPOINT ["/usr/local/bin/_entrypoint.sh"]
 CMD ["aria"]

@@ -419,6 +419,14 @@ class SetupAgent(BaseAgent):
                      actions: list, warnings: list):
         """Create aria conda env from exact lockfiles (preferred on Linux x64)
         or bundled YAML fallback if not present."""
+        sealed_kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        if sealed_kind and environment_names_by_stack().get(sealed_kind) == env_name:
+            log.debug(
+                "Sealed container image (ARIA_IMAGE_KIND=%s) already provides '%s'.",
+                sealed_kind,
+                env_name,
+            )
+            return
         installed = self._list_envs(conda_cmd)
         if env_name in installed:
             log.debug(f"Env '{env_name}' already installed.")

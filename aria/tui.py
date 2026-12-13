@@ -1067,6 +1067,46 @@ def _print_llm_runtime_error(exc: RuntimeError) -> bool:
 def main():
     args = [arg for arg in sys.argv[1:]
             if arg not in ("--reproducible", "--hypotheses")]
+    if args and args[0] in ("-h", "--help", "help"):
+        console.print(
+            f"\n[bold {C['cyan']}]ARIA v{__version__}[/] — Evidence-Governed Multi-Omics Analysis\n\n"
+            "  [bold]Beginner-friendly commands:[/]\n"
+            "    aria init                  Friendly AI setup (Claude, OpenAI, Gemini, Ollama, or Offline)\n"
+            "    aria demo [--pseudorep]    1-minute guided demo (no API key required)\n"
+            "    aria web [--port 8765]     Local drag-and-drop browser interface\n\n"
+            "  [bold]Workstation & reproducibility commands:[/]\n"
+            "    aria                       Launch interactive Terminal Control Center\n"
+            "    aria setup <profile>       Install lock-pinned Conda stacks (`rna`, `raw-rna`, `chromatin`, ...)\n"
+            "    aria doctor [--smoke|--llm] Verify environments, providers, and secrets hygiene\n"
+            "    aria export / reproduce / diff  RO-Crate capsules and structured report diffs\n",
+            markup=True,
+        )
+        return
+
+    if args and args[0] == "init":
+        from aria.init_cli import main as init_main
+
+        code = init_main(args[1:])
+        if code:
+            raise SystemExit(code)
+        return
+
+    if args and args[0] == "demo":
+        from aria.demo_cli import main as demo_main
+
+        code = demo_main(args[1:])
+        if code:
+            raise SystemExit(code)
+        return
+
+    if args and args[0] == "web":
+        from aria.web_server import main as web_main
+
+        code = web_main(args[1:])
+        if code:
+            raise SystemExit(code)
+        return
+
     if args and args[0] == "doctor":
         from aria.doctor import main as doctor_main
 
