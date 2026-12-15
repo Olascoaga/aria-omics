@@ -7,8 +7,8 @@ demos, and an in-browser AI provider configurator (Claude, OpenAI, Gemini,
 local Ollama, or Offline Deterministic Mode).
 
 Note: This interactive control-plane page is served exclusively by
-``aria.web_server`` over localhost and is completely separate from ARIA's
-static, script-free ``report.html`` artifacts.
+``aria.web_server`` and is completely separate from ARIA's static,
+script-free ``report.html`` artifacts.
 """
 
 from __future__ import annotations
@@ -152,6 +152,18 @@ pre.cp-text {
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .muted { color: var(--muted); font-size: 0.86rem; }
 .hidden { display: none !important; }
+.row-excluded { background: #f8fafc; opacity: 0.72; }
+.radio-group { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+.radio-card {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fbfdff; cursor: pointer;
+}
+.radio-card input[type="radio"] { margin-top: 3px; width: auto; flex-shrink: 0; }
+.design-confirm-box {
+  margin-top: 14px; padding: 12px 14px; border: 1px solid #cbd5e1;
+  border-radius: 9px; background: #f8fafc;
+}
+.login-wrap { max-width: 460px; margin: 72px auto; padding: 0 18px; }
 """
 
 _JS = r"""
@@ -159,14 +171,39 @@ const state = {
   uploadSessionId: null,
   uploadedFiles: [],
   sampleRows: [],
+  biologicalUnitDeclaration: "",
+  designConfirmed: false,
   intakeMode: "upload",
   activeRunId: null,
   pollTimer: null,
   status: null,
 };
 
+function esc(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeLocalUrl(url) {
+  const s = String(url || "");
+  if (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\")) return s;
+  return "#";
+}
+
+function getAuthToken() {
+  const meta = document.querySelector('meta[name="aria-token"]');
+  return meta ? (meta.getAttribute("content") || "") : "";
+}
+
 async function api(path, opts = {}) {
-  const res = await fetch(path, opts);
+  const headers = new Headers(opts.headers || {});
+  const tok = getAuthToken();
+  if (tok) headers.set("X-ARIA-Token", tok);
+  const res = await fetch(path, { ...opts, headers, credentials: "same-origin" });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
@@ -192,6 +229,7 @@ function setIntakeMode(mode) {
       el("question-input").value = "Compare treated versus control samples across independent donors and generate an audited report.";
     }
   }
+  updateRunReadiness();
 }
 
 async function refreshStatus() {
@@ -220,95 +258,282 @@ async function refreshStatus() {
   }
 }
 
+function invalidateDesignConfirmation() {
+  state.designConfirmed = false;
+  const chk = el("design-confirm-chk");
+  if (chk) chk.checked = false;
+}
+
+function syncBiologicalUnitRadios() {
+  document.querySelectorAll('input[name="bio-unit-declaration"]').forEach(radio => {
+    radio.checked = radio.value === state.biologicalUnitDeclaration;
+  });
+  const helper = el("fill-independent-wrap");
+  if (helper) helper.classList.toggle("hidden", state.biologicalUnitDeclaration !== "all_independent");
+}
+
+function onBiologicalUnitChange(val) {
+  state.biologicalUnitDeclaration = val;
+  syncBiologicalUnitRadios();
+  invalidateDesignConfirmation();
+  updateDesignSummary();
+}
+
+function fillIndependentDonorIds() {
+  if (state.biologicalUnitDeclaration !== "all_independent") return;
+  state.sampleRows.forEach(r => {
+    if (!r.excluded && !String(r.donor_id || "").trim()) {
+      r.donor_id = r.sample_id;
+    }
+  });
+  invalidateDesignConfirmation();
+  renderSampleTable();
+}
+
+function onContrastChange() {
+  invalidateDesignConfirmation();
+  updateDesignSummary();
+}
+
+function onDataTypeChange() {
+  invalidateDesignConfirmation();
+  updateDesignSummary();
+}
+
+function onDesignConfirmChange() {
+  state.designConfirmed = Boolean(el("design-confirm-chk").checked);
+  updateRunReadiness();
+}
+
 function renderUploadedFiles() {
   const box = el("uploaded-list");
   if (!state.uploadedFiles.length) {
     box.innerHTML = "";
     el("sample-sheet-card").classList.add("hidden");
+    updateRunReadiness();
     return;
   }
   box.innerHTML = state.uploadedFiles.map(f =>
-    `<span class="chip">${f.filename} (${(f.size_bytes / 1024).toFixed(1)} KB)</span>`
+    `<span class="chip">${esc(f.filename)} (${(Number(f.size_bytes || 0) / 1024).toFixed(1)} KB)</span>`
   ).join("");
   if (state.sampleRows.length) {
     el("sample-sheet-card").classList.remove("hidden");
+    syncBiologicalUnitRadios();
+    const chk = el("design-confirm-chk");
+    if (chk) chk.checked = state.designConfirmed;
     renderSampleTable();
+  } else {
+    el("sample-sheet-card").classList.add("hidden");
+    updateRunReadiness();
   }
 }
 
 function renderSampleTable() {
   const tbody = el("sample-tbody");
   tbody.innerHTML = state.sampleRows.map((r, i) => `
-    <tr>
-      <td><code>${r.sample_id}</code></td>
-      <td><input type="text" value="${r.condition}" onchange="updateSampleRow(${i}, 'condition', this.value)" placeholder="e.g. control or treated"></td>
-      <td><input type="text" value="${r.donor_id}" onchange="updateSampleRow(${i}, 'donor_id', this.value)" placeholder="Unique donor/subject ID"></td>
-      <td><input type="text" value="${r.batch || ''}" onchange="updateSampleRow(${i}, 'batch', this.value)" placeholder="Optional"></td>
+    <tr class="${r.excluded ? "row-excluded" : ""}">
+      <td><code>${esc(r.sample_id)}</code></td>
+      <td><input type="text" value="${esc(r.condition)}" ${r.excluded ? "disabled" : ""} oninput="updateSampleRow(${i}, 'condition', this.value)" placeholder="Required (e.g. control)"></td>
+      <td><input type="text" value="${esc(r.donor_id)}" ${r.excluded ? "disabled" : ""} oninput="updateSampleRow(${i}, 'donor_id', this.value)" placeholder="Donor / subject ID"></td>
+      <td><input type="text" value="${esc(r.batch || "")}" ${r.excluded ? "disabled" : ""} oninput="updateSampleRow(${i}, 'batch', this.value)" placeholder="Optional"></td>
+      <td style="text-align:center;"><input type="checkbox" ${r.excluded ? "checked" : ""} onchange="toggleSampleExcluded(${i}, this.checked)" aria-label="Exclude ${esc(r.sample_id)}"></td>
+      <td><input type="text" value="${esc(r.exclude_reason || "")}" ${r.excluded ? "" : "disabled"} oninput="updateSampleRow(${i}, 'exclude_reason', this.value)" placeholder="Required reason if excluded"></td>
     </tr>
   `).join("");
   refreshContrastPickers();
+  updateDesignSummary();
 }
 
 function updateSampleRow(idx, key, val) {
-  state.sampleRows[idx][key] = val.trim();
-  refreshContrastPickers();
+  state.sampleRows[idx][key] = String(val || "").trim();
+  invalidateDesignConfirmation();
+  if (key === "condition") refreshContrastPickers();
+  updateDesignSummary();
+}
+
+function toggleSampleExcluded(idx, checked) {
+  state.sampleRows[idx].excluded = Boolean(checked);
+  if (!checked) state.sampleRows[idx].exclude_reason = "";
+  invalidateDesignConfirmation();
+  renderSampleTable();
 }
 
 function refreshContrastPickers() {
-  const conds = [...new Set(state.sampleRows.map(r => r.condition).filter(Boolean))];
+  const conds = [...new Set(
+    state.sampleRows
+      .filter(r => !r.excluded)
+      .map(r => String(r.condition || "").trim())
+      .filter(Boolean)
+  )];
   const testSel = el("contrast-test");
   const refSel = el("contrast-ref");
-  const prevT = testSel.value, prevR = refSel.value;
-  testSel.innerHTML = conds.map(c => `<option value="${c}">${c}</option>`).join("");
-  refSel.innerHTML = conds.map(c => `<option value="${c}">${c}</option>`).join("");
-  if (conds.includes(prevT)) testSel.value = prevT;
-  else if (conds.length >= 2) testSel.value = conds[1];
-  if (conds.includes(prevR)) refSel.value = prevR;
-  else if (conds.length >= 1) refSel.value = conds[0];
+  const prevT = testSel.value;
+  const prevR = refSel.value;
+  const opts = `<option value="">-- Select --</option>` + conds.map(c =>
+    `<option value="${esc(c)}">${esc(c)}</option>`
+  ).join("");
+  testSel.innerHTML = opts;
+  refSel.innerHTML = opts;
+  testSel.value = conds.includes(prevT) ? prevT : "";
+  refSel.value = conds.includes(prevR) ? prevR : "";
+}
+
+function validateUploadDesign() {
+  const errors = [];
+  const dataType = el("data-type-select").value.trim();
+  const included = state.sampleRows.filter(r => !r.excluded);
+  const excluded = state.sampleRows.filter(r => r.excluded);
+  const decl = state.biologicalUnitDeclaration;
+  const testG = el("contrast-test").value.trim();
+  const refG = el("contrast-ref").value.trim();
+
+  if (!dataType) errors.push("Select an assay / data type.");
+  if (!included.length) errors.push("At least one sample must remain included.");
+
+  const missingCond = included.filter(r => !String(r.condition || "").trim()).map(r => r.sample_id);
+  if (missingCond.length) errors.push(`Missing condition for: ${missingCond.join(", ")}.`);
+
+  const missingReason = excluded.filter(r => !String(r.exclude_reason || "").trim()).map(r => r.sample_id);
+  if (missingReason.length) errors.push(`Missing exclusion reason for: ${missingReason.join(", ")}.`);
+
+  if (!decl) {
+    errors.push("Select a biological unit declaration above.");
+  } else if (decl === "shared_or_paired") {
+    const missingDonor = included.filter(r => !String(r.donor_id || "").trim()).map(r => r.sample_id);
+    if (missingDonor.length) errors.push(`Missing Donor / Subject ID for: ${missingDonor.join(", ")}.`);
+  } else if (decl === "all_independent") {
+    const seen = new Set();
+    const dups = new Set();
+    included.forEach(r => {
+      const eff = String(r.donor_id || "").trim() || r.sample_id;
+      if (seen.has(eff)) dups.add(eff);
+      seen.add(eff);
+    });
+    if (dups.size) errors.push(`Duplicate Donor ID(s) (${[...dups].join(", ")}) conflict with "all independent".`);
+  }
+
+  if (!testG || !refG) {
+    errors.push("Select both numerator (test) and denominator (reference) groups for the directed contrast.");
+  } else if (testG === refG) {
+    errors.push("Test and reference contrast groups must be different.");
+  }
+
+  return { errors, dataType, included, excluded, decl, testG, refG };
+}
+
+function updateDesignSummary() {
+  if (!state.sampleRows.length) {
+    updateRunReadiness();
+    return;
+  }
+  const { errors, dataType, included, excluded, decl, testG, refG } = validateUploadDesign();
+  const groupMap = new Map();
+  included.forEach(r => {
+    const c = String(r.condition || "").trim() || "(unassigned)";
+    if (!groupMap.has(c)) groupMap.set(c, { samples: 0, donors: new Set() });
+    const entry = groupMap.get(c);
+    entry.samples += 1;
+    const d = String(r.donor_id || "").trim() || (decl === "all_independent" ? r.sample_id : "");
+    if (d) entry.donors.add(d);
+  });
+  const groupText = [...groupMap.entries()]
+    .map(([g, info]) => `${g}: ${info.samples} sample(s), ${info.donors.size} unique donor ID(s)`)
+    .join(" | ") || "None";
+  const declLabel = decl === "all_independent"
+    ? "All independent biological units (user-declared)"
+    : (decl === "shared_or_paired" ? "Shared donors / paired / technical replicates" : "Not declared");
+  const contrastLabel = (testG && refG) ? `${testG} vs ${refG} (reference)` : "Not selected";
+
+  el("design-summary").innerHTML = `
+    <strong>Design summary:</strong><br>
+    Assay: <code>${esc(dataType || "Not selected")}</code> &middot;
+    Included: <strong>${included.length}</strong> &middot;
+    Excluded: <strong>${excluded.length}</strong><br>
+    Groups: ${esc(groupText)}<br>
+    Biological units: ${esc(declLabel)}<br>
+    Directed contrast: <strong>${esc(contrastLabel)}</strong>
+  `;
+
+  const errBox = el("design-errors");
+  if (errors.length) {
+    errBox.classList.remove("hidden");
+    errBox.innerHTML = `<strong>Resolve before running:</strong><ul style="margin:6px 0 0 18px;padding:0;">` +
+      errors.map(e => `<li>${esc(e)}</li>`).join("") + `</ul>`;
+    invalidateDesignConfirmation();
+  } else {
+    errBox.classList.add("hidden");
+    errBox.innerHTML = "";
+  }
+  el("design-confirm-chk").disabled = errors.length > 0;
+  updateRunReadiness();
+}
+
+function updateRunReadiness() {
+  const btn = el("start-btn");
+  const hint = el("start-hint");
+  if (!btn) return;
+  if (state.intakeMode !== "upload") {
+    btn.disabled = false;
+    if (hint) hint.textContent = "";
+    return;
+  }
+  if (!state.uploadSessionId) {
+    btn.disabled = true;
+    if (hint) hint.textContent = "Upload at least one file (or switch to Demo / GEO / Local Path) to run.";
+    return;
+  }
+  if (state.sampleRows.length) {
+    const { errors } = validateUploadDesign();
+    const ready = errors.length === 0 && state.designConfirmed;
+    btn.disabled = !ready;
+    if (hint) {
+      hint.textContent = ready
+        ? ""
+        : "Complete all required sample-sheet fields, biological unit declaration, assay type, directed contrast, and confirm the checkbox above.";
+    }
+    return;
+  }
+  btn.disabled = false;
+  if (hint) hint.textContent = "";
 }
 
 async function uploadFiles(fileList) {
   el("upload-msg").textContent = "Uploading...";
+  const failures = [];
   for (const file of fileList) {
-    const b64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        const idx = res.indexOf(",");
-        resolve(idx >= 0 ? res.slice(idx + 1) : res);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-    const resp = await api("/api/uploads", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        session_id: state.uploadSessionId,
-        filename: file.name,
-        content_base64: b64,
-      }),
-    });
-    state.uploadSessionId = resp.session_id;
-    state.uploadedFiles.push({ filename: resp.filename, size_bytes: resp.size_bytes });
-    if (resp.detected_samples && resp.detected_samples.length && !state.sampleRows.length) {
-      state.sampleRows = resp.detected_samples.map(s => ({
-        sample_id: s,
-        condition: guessCondition(s),
-        donor_id: s,
-        batch: "",
-      }));
+    const qs = new URLSearchParams({ filename: file.name });
+    if (state.uploadSessionId) qs.set("session_id", state.uploadSessionId);
+    try {
+      const resp = await api(`/api/uploads?${qs.toString()}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: file,
+      });
+      state.uploadSessionId = resp.session_id;
+      state.uploadedFiles.push({ filename: resp.filename, size_bytes: resp.size_bytes });
+      if (resp.detected_samples && resp.detected_samples.length && !state.sampleRows.length) {
+        state.sampleRows = resp.detected_samples.map(s => ({
+          sample_id: String(s),
+          condition: "",
+          donor_id: "",
+          batch: "",
+          excluded: false,
+          exclude_reason: "",
+        }));
+        state.biologicalUnitDeclaration = "";
+        invalidateDesignConfirmation();
+      }
+    } catch (err) {
+      failures.push(`${file.name}: ${err.message}`);
     }
   }
-  el("upload-msg").textContent = `${state.uploadedFiles.length} file(s) staged safely on your computer.`;
+  el("file-input").value = "";
+  if (failures.length) {
+    el("upload-msg").textContent = `${state.uploadedFiles.length} file(s) staged. Upload error(s): ${failures.join("; ")}`;
+  } else {
+    el("upload-msg").textContent = `${state.uploadedFiles.length} file(s) staged safely on your computer.`;
+  }
   renderUploadedFiles();
-}
-
-function guessCondition(name) {
-  const low = name.toLowerCase();
-  if (low.includes("ctrl") || low.includes("control") || low.includes("healthy") || low.includes("untreat") || low.includes("wt")) return "control";
-  if (low.includes("treat") || low.includes("stim") || low.includes("case") || low.includes("disease") || low.includes("ko")) return "treated";
-  return "";
 }
 
 async function startRun(overrideMode = null, overrideDemoScenario = null) {
@@ -326,10 +551,29 @@ async function startRun(overrideMode = null, overrideDemoScenario = null) {
       return;
     }
     payload.session_id = state.uploadSessionId;
+    const chosenDt = el("data-type-select").value.trim();
+    if (chosenDt) payload.data_type = chosenDt;
     if (state.sampleRows.length) {
-      payload.sample_rows = state.sampleRows;
-      const t = el("contrast-test").value, r = el("contrast-ref").value;
-      if (t && r && t !== r) payload.comparisons = [[t, r]];
+      const check = validateUploadDesign();
+      if (check.errors.length) {
+        alert("Please fix design errors first:\n- " + check.errors.join("\n- "));
+        return;
+      }
+      if (!el("design-confirm-chk").checked) {
+        alert("Please check the design confirmation box before starting the analysis.");
+        return;
+      }
+      payload.sample_rows = state.sampleRows.map(r => ({
+        sample_id: r.sample_id,
+        condition: r.condition,
+        donor_id: r.donor_id,
+        batch: r.batch || "",
+        excluded: Boolean(r.excluded),
+        exclude_reason: r.exclude_reason || "",
+      }));
+      payload.biological_unit_declaration = state.biologicalUnitDeclaration;
+      payload.design_confirmed = true;
+      payload.comparisons = [[check.testG, check.refG]];
     }
   } else if (mode === "geo") {
     payload.geo_accession = el("geo-input").value.trim();
@@ -354,7 +598,7 @@ async function startRun(overrideMode = null, overrideDemoScenario = null) {
   } catch (err) {
     alert("Could not start analysis: " + err.message);
   } finally {
-    el("start-btn").disabled = false;
+    updateRunReadiness();
   }
 }
 
@@ -367,7 +611,7 @@ function startPolling() {
 async function pollRun() {
   if (!state.activeRunId) return;
   try {
-    const run = await api(`/api/runs/${state.activeRunId}`);
+    const run = await api(`/api/runs/${encodeURIComponent(state.activeRunId)}`);
     renderRunView(run);
     if (["completed", "cancelled", "blocked", "error"].includes(run.status)) {
       clearInterval(state.pollTimer);
@@ -382,9 +626,9 @@ async function pollRun() {
 function renderRunView(run) {
   el("run-empty").classList.add("hidden");
   el("run-live").classList.remove("hidden");
-  el("run-title").textContent = `Run ${run.experiment_id || run.run_id} — ${run.status.toUpperCase()}`;
-  const pct = Math.round((run.progress || 0) * 100);
-  el("run-progress-fill").style.width = `${Math.max(4, pct)}%`;
+  el("run-title").textContent = `Run ${run.experiment_id || run.run_id} — ${String(run.status || "").toUpperCase()}`;
+  const pct = Math.round((Number(run.progress) || 0) * 100);
+  el("run-progress-fill").style.width = `${Math.max(4, Math.min(100, pct))}%`;
   el("run-phase-text").textContent = `Stage: ${run.phase || run.status} (${pct}%)`;
 
   const cpCard = el("cp-card");
@@ -398,10 +642,11 @@ function renderRunView(run) {
     optsBox.innerHTML = "";
     (cp.options || []).forEach((opt, i) => {
       const btn = document.createElement("button");
-      const isCancel = opt.toLowerCase().includes("cancel");
+      const label = String(opt);
+      const isCancel = label.toLowerCase().includes("cancel");
       btn.className = "btn " + (isCancel ? "danger" : (i === 0 ? "primary" : ""));
-      btn.textContent = opt;
-      btn.onclick = () => submitCheckpoint(cp.message_id, opt);
+      btn.textContent = label;
+      btn.onclick = () => submitCheckpoint(cp.message_id, label);
       optsBox.appendChild(btn);
     });
   } else {
@@ -410,13 +655,15 @@ function renderRunView(run) {
 
   const doneCard = el("run-done-card");
   if (run.status === "completed" && run.report_url) {
+    const repHref = esc(safeLocalUrl(run.report_url));
+    const capHref = run.capsule_url ? esc(safeLocalUrl(run.capsule_url)) : "";
     doneCard.classList.remove("hidden");
     doneCard.className = "callout ok";
     doneCard.innerHTML = `
       <strong>Analysis complete!</strong> Your audited HTML report and reproducibility bundle are ready.
       <div class="row" style="margin-top:10px;">
-        <a class="btn ok" href="${run.report_url}" target="_blank" rel="noopener">Open Audited Report (report.html)</a>
-        ${run.capsule_url ? `<a class="btn" href="${run.capsule_url}">Download Reproducibility Capsule (.zip)</a>` : ""}
+        <a class="btn ok" href="${repHref}" target="_blank" rel="noopener">Open Audited Report (report.html)</a>
+        ${capHref ? `<a class="btn" href="${capHref}">Download Reproducibility Capsule (.zip)</a>` : ""}
       </div>
     `;
   } else if (run.status === "blocked") {
@@ -426,7 +673,7 @@ function renderRunView(run) {
   } else if (run.status === "error") {
     doneCard.classList.remove("hidden");
     doneCard.className = "callout danger";
-    doneCard.innerHTML = `<strong>Run stopped with an error:</strong> ${run.error || "Unknown error"}`;
+    doneCard.innerHTML = `<strong>Run stopped with an error:</strong> ${esc(run.error || "Unknown error")}`;
   } else {
     doneCard.classList.add("hidden");
   }
@@ -438,7 +685,7 @@ function renderRunView(run) {
 async function submitCheckpoint(messageId, choice) {
   document.querySelectorAll("#cp-options button").forEach(b => b.disabled = true);
   try {
-    await api(`/api/runs/${state.activeRunId}/checkpoint`, {
+    await api(`/api/runs/${encodeURIComponent(state.activeRunId)}/checkpoint`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message_id: messageId, decision: choice }),
@@ -460,10 +707,10 @@ async function loadReports() {
     box.innerHTML = `<table><thead><tr><th>Report</th><th>Updated</th><th>Provenance</th><th>Open</th></tr></thead><tbody>` +
       data.reports.map(r => `
         <tr>
-          <td><strong>${r.dir_name}</strong></td>
-          <td class="muted">${r.updated_utc}</td>
+          <td><strong>${esc(r.dir_name)}</strong></td>
+          <td class="muted">${esc(r.updated_utc)}</td>
           <td>${r.has_rocrate ? "RO-Crate 1.1" : "HTML"}</td>
-          <td><a class="btn small primary" href="${r.report_url}" target="_blank" rel="noopener">Open Report</a></td>
+          <td><a class="btn small primary" href="${esc(safeLocalUrl(r.report_url))}" target="_blank" rel="noopener">Open Report</a></td>
         </tr>
       `).join("") + `</tbody></table>`;
   } catch (err) {
@@ -528,6 +775,7 @@ async function saveSettings() {
 
 window.addEventListener("DOMContentLoaded", () => {
   refreshStatus();
+  updateRunReadiness();
   const dz = el("dropzone");
   const fi = el("file-input");
   dz.addEventListener("click", () => fi.click());
@@ -542,22 +790,9 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 """
 
-
-def render_web_app_html(version: str) -> str:
-    """Return the complete self-contained HTML page for ``aria web``."""
-    safe_ver = html.escape(str(version))
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARIA v{safe_ver} — Local Omics Workspace</title>
-<style>{_CSS}</style>
-</head>
-<body>
-<header>
+_APP_BODY_TEMPLATE = """<header>
   <div class="brand">
-    <h1>ARIA <span class="badge">v{safe_ver}</span></h1>
+    <h1>ARIA <span class="badge">v__SAFE_VER__</span></h1>
     <span class="badge" id="ai-status-badge">Checking AI...</span>
     <span class="badge" id="env-status-badge">Checking stacks...</span>
   </div>
@@ -624,23 +859,67 @@ def render_web_app_html(version: str) -> str:
     </div>
 
     <div id="sample-sheet-card" class="card hidden">
-      <h2>Assign Experimental Groups &amp; Donors (Optional but Recommended)</h2>
-      <p class="sub">Assign each sample to its group (e.g., <code>control</code> vs <code>treated</code>). Give distinct people/animals distinct <strong>Donor IDs</strong>; share a Donor ID only for repeated samples from the same subject or pool.</p>
+      <h2>Assign Experimental Groups, Donors &amp; Biological Units</h2>
+      <p class="sub">ARIA never guesses conditions, donor identity, or contrast direction from sample names. Assign every included sample below, or explicitly exclude a sample with a recorded reason.</p>
+
+      <label class="field-label" for="data-type-select">Assay / Data Type (required)</label>
+      <select id="data-type-select" onchange="onDataTypeChange()">
+        <option value="">-- Select assay / data type --</option>
+        <option value="bulk_RNA">Bulk RNA-seq (count matrix)</option>
+        <option value="bulk_RNA_raw">Bulk RNA-seq (raw FASTQ)</option>
+        <option value="scRNA">Single-cell RNA-seq</option>
+        <option value="bulk_ATAC">Bulk ATAC-seq</option>
+        <option value="scATAC">Single-cell ATAC-seq</option>
+        <option value="ChIP">ChIP-seq</option>
+        <option value="CUT_AND_RUN">CUT&amp;RUN</option>
+        <option value="CUT_AND_TAG">CUT&amp;Tag</option>
+        <option value="HiC">Hi-C / Micro-C</option>
+      </select>
+
+      <label class="field-label" style="margin-top:14px;">Biological Unit Declaration (required — choose one)</label>
+      <div class="radio-group" role="radiogroup" aria-label="Biological unit declaration">
+        <label class="radio-card">
+          <input type="radio" name="bio-unit-declaration" value="all_independent" onchange="onBiologicalUnitChange(this.value)">
+          <span><strong>All included samples are independent biological units</strong> — every included sample comes from a distinct animal, patient, or independent culture (no shared donors, paired samples, or technical replicates).</span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="bio-unit-declaration" value="shared_or_paired" onchange="onBiologicalUnitChange(this.value)">
+          <span><strong>Shared donors, paired design, or technical replicates</strong> — some samples share a donor/patient/pool or are repeated measurements (requires an explicit Donor / Subject ID for every included row).</span>
+        </label>
+      </div>
+      <div id="fill-independent-wrap" class="hidden" style="margin-bottom:10px;">
+        <button type="button" class="btn small" onclick="fillIndependentDonorIds()">Fill empty Donor IDs from Sample IDs (user-declared)</button>
+        <span class="muted">Records <code>user_declared_all_independent</code> provenance; existing Donor IDs are preserved.</span>
+      </div>
+
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Sample Column</th><th>Condition / Group</th><th>Donor / Subject ID</th><th>Batch (Optional)</th></tr></thead>
+          <thead><tr><th>Sample Column</th><th>Condition / Group</th><th>Donor / Subject ID</th><th>Batch (Optional)</th><th>Exclude</th><th>Exclude Reason</th></tr></thead>
           <tbody id="sample-tbody"></tbody>
         </table>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div>
-          <label class="field-label" for="contrast-test">Compare group (numerator)</label>
-          <select id="contrast-test"></select>
+          <label class="field-label" for="contrast-test">Compare group (numerator / test)</label>
+          <select id="contrast-test" onchange="onContrastChange()">
+            <option value="">-- Select --</option>
+          </select>
         </div>
         <div>
-          <label class="field-label" for="contrast-ref">Against baseline group (denominator)</label>
-          <select id="contrast-ref"></select>
+          <label class="field-label" for="contrast-ref">Against baseline group (denominator / reference)</label>
+          <select id="contrast-ref" onchange="onContrastChange()">
+            <option value="">-- Select --</option>
+          </select>
         </div>
+      </div>
+
+      <div id="design-summary" class="callout" style="margin-top:14px;"></div>
+      <div id="design-errors" class="callout danger hidden"></div>
+      <div class="design-confirm-box">
+        <label class="row">
+          <input id="design-confirm-chk" type="checkbox" onchange="onDesignConfirmChange()" disabled style="width:auto;">
+          <span>I confirm the group counts, explicit exclusions, biological unit declaration, assay type, and directed contrast above are accurate.</span>
+        </label>
       </div>
     </div>
 
@@ -671,7 +950,8 @@ def render_web_app_html(version: str) -> str:
       </div>
 
       <div style="margin-top:18px;">
-        <button id="start-btn" class="btn primary" onclick="startRun()">Start Audited Analysis</button>
+        <button id="start-btn" class="btn primary" onclick="startRun()" disabled>Run Analysis</button>
+        <div id="start-hint" class="muted" style="margin-top:6px;"></div>
       </div>
     </div>
   </section>
@@ -761,9 +1041,62 @@ def render_web_app_html(version: str) -> str:
       <span id="cfg-save-msg" class="muted"></span>
     </div>
   </div>
-</div>
+</div>"""
 
-<script>{_JS}</script>
-</body>
-</html>
-"""
+
+def render_web_app_html(version: str, *, auth_token: str = "") -> str:
+    """Return the complete self-contained HTML page for ``aria web``."""
+    safe_ver = html.escape(str(version), quote=True)
+    safe_tok = html.escape(str(auth_token or ""), quote=True)
+    body = _APP_BODY_TEMPLATE.replace("__SAFE_VER__", safe_ver)
+    return (
+        "<!DOCTYPE html>\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<meta name="aria-token" content="{safe_tok}">\n'
+        f"<title>ARIA v{safe_ver} — Local Omics Workspace</title>\n"
+        f"<style>{_CSS}</style>\n"
+        "</head>\n"
+        "<body>\n"
+        f"{body}\n"
+        f"<script>{_JS}</script>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
+def render_token_login_html(version: str, *, error: str = "") -> str:
+    """Return the minimal token-entry page served on unauthenticated non-loopback requests."""
+    safe_ver = html.escape(str(version), quote=True)
+    err_block = (
+        f'<div class="callout danger">{html.escape(str(error), quote=True)}</div>'
+        if error
+        else ""
+    )
+    return (
+        "<!DOCTYPE html>\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>ARIA v{safe_ver} — Access Token Required</title>\n"
+        f"<style>{_CSS}</style>\n"
+        "</head>\n"
+        "<body>\n"
+        '<div class="login-wrap">\n'
+        '  <div class="card">\n'
+        f"    <h2>ARIA v{safe_ver} — Sign In</h2>\n"
+        '    <p class="sub">This workspace is bound to a non-loopback address. Enter the access token printed by <code>aria web</code> (or open the <code>?token=...</code> URL once) to start an authenticated browser session.</p>\n'
+        f"    {err_block}\n"
+        '    <form method="POST" action="/api/auth/login">\n'
+        '      <label class="field-label" for="token-input">Access Token</label>\n'
+        '      <input id="token-input" name="token" type="password" autocomplete="off" required placeholder="Paste session token">\n'
+        '      <div style="margin-top:14px;"><button type="submit" class="btn primary">Continue</button></div>\n'
+        "    </form>\n"
+        "  </div>\n"
+        "</div>\n"
+        "</body>\n"
+        "</html>\n"
+    )
