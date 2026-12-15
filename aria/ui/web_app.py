@@ -250,9 +250,18 @@ async function refreshStatus() {
       el("chk-offline").checked = true;
     }
     const rnaReady = st.environments && st.environments.rna;
+    const bulkReady = Boolean(st.bulk_rna_ready);
     const envBadge = el("env-status-badge");
-    envBadge.className = rnaReady ? "badge ok" : "badge warn";
-    envBadge.textContent = rnaReady ? "RNA Science Stack: Ready" : "RNA Stack Missing (run: aria setup rna)";
+    if (rnaReady) {
+      envBadge.className = "badge ok";
+      envBadge.textContent = "RNA Science Stack: Ready";
+    } else if (bulkReady) {
+      envBadge.className = "badge ok";
+      envBadge.textContent = "Bulk RNA Stack: Ready (matrix-only image)";
+    } else {
+      envBadge.className = "badge warn";
+      envBadge.textContent = "RNA Stack Missing (run: aria setup rna)";
+    }
   } catch (err) {
     console.error(err);
   }

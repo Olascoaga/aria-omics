@@ -8,7 +8,8 @@ common layer cached, mirroring ARIA's conda-per-env design.
 | Image | Dockerfile | Status |
 |-------|-----------|--------|
 | `aria-base` | `Dockerfile.base` | common layer (no science env) |
-| `aria-rna` | `Dockerfile.rna` | **validated** — built + benchmarked in release CI |
+| `aria-bulk` | `Dockerfile.bulk` | lean bulk RNA-seq count-matrix image (`envs/aria-bulk-env.yml`, `linux/amd64`, excludes scRNA/spatial stacks) |
+| `aria-rna` | `Dockerfile.rna` | full scRNA/bulk-RNA image (`envs/aria-rna-env.yml` + core `pyproject.toml` deps, `linux/amd64`) |
 | `aria-chromatin` | `Dockerfile.chromatin` | scaffold image; not built in release CI |
 | `aria-integration` | `Dockerfile.integration` | scaffold image; not built in release CI |
 
@@ -23,6 +24,23 @@ validated chromatin container.
 `.dockerignore` (repo root) keeps `.git`, the **private** `memory/`, build
 caches, and reports out of the build context, so they never enter an image
 layer. Do not `COPY` those back in.
+
+## Build (Bulk RNA — lean, `linux/amd64`)
+
+```bash
+REV=$(git rev-parse HEAD)
+ENV_SHA=$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1)
+
+docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:local \
+  --build-arg ARIA_IMAGE_REVISION="$REV" .
+docker build --platform=linux/amd64 -f docker/Dockerfile.bulk -t aria-bulk:local \
+  --build-arg ARIA_IMAGE_ENV_SHA="$ENV_SHA" .
+
+# Run local browser UI (loopback-only; open the printed URL with ?token=...):
+docker run --rm --platform=linux/amd64 -p 127.0.0.1:8765:8765 \
+  -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria \
+  aria-bulk:local aria web --host 0.0.0.0 --port 8765 --no-open
+```
 
 ## Build (RNA)
 

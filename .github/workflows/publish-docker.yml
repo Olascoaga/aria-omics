@@ -1,24 +1,94 @@
 name: Publish ARIA Docker Images (GHCR)
 
-# Publishes the sealed, reproducible ARIA RNA container image to GitHub
-# Container Registry (`ghcr.io/<owner>/aria-omics:rna` and version tags) so
-# macOS, Windows, and Linux users can launch `aria web` or `aria demo` with one
-# command and zero local Conda setup.
+# Builds, smoke-tests, and publishes linux/amd64 ARIA container images to GitHub
+# Container Registry (ghcr.io/<owner>/aria-omics):
+#   - `publish-bulk-image`: lean bulk RNA-seq count-matrix image (`:bulk`, `:bulk-<ver>`)
+#     built from `docker/Dockerfile.bulk` (default on manual `workflow_dispatch`).
+#   - `publish-rna-image`: full scRNA/bulk-RNA image (`:rna`, `:rna-<ver>`, `:latest`)
+#     built from `docker/Dockerfile.rna` (runs automatically on `v*` tags or when
+#     explicitly selected via `workflow_dispatch` input `images`).
+#
+# Both jobs are independent (`publish-bulk-image` never waits on `publish-rna-image`)
+# and run real in-container smoke tests BEFORE pushing any tag to GHCR.
 
 on:
   push:
     tags: [ "v*" ]
   workflow_dispatch:
+    inputs:
+      images:
+        description: "Which linux/amd64 image(s) to build, smoke-test, and publish"
+        required: true
+        default: "bulk"
+        type: choice
+        options:
+          - bulk
+          - both
+          - rna
 
 permissions:
   contents: read
   packages: write
 
 jobs:
-  publish-rna-image:
+  publish-bulk-image:
+    name: Build, smoke-test & publish bulk image (linux/amd64)
+    if: github.event_name == 'push' || inputs.images == 'bulk' || inputs.images == 'both'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Compute image tags & bulk env digest
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          ENV_SHA=$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1)
+          echo "repo=ghcr.io/${OWNER_LOWER}/aria-omics" >> "$GITHUB_OUTPUT"
+          echo "env_sha=${ENV_SHA}" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "version_tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version_tag=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build common base image (linux/amd64)
+        run: |
+          docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:publish \
+            --build-arg ARIA_IMAGE_REVISION="${GITHUB_SHA}" .
+
+      - name: Build lean bulk RNA image (linux/amd64)
+        run: |
+          REPO="${{ steps.meta.outputs.repo }}"
+          VER="${{ steps.meta.outputs.version_tag }}"
+          docker build --platform=linux/amd64 -f docker/Dockerfile.bulk \
+            --build-arg ARIA_BASE_IMAGE=aria-base:publish \
+            --build-arg ARIA_IMAGE_ENV_SHA="${{ steps.meta.outputs.env_sha }}" \
+            -t "${REPO}:bulk" \
+            -t "${REPO}:bulk-${VER}" .
+
+      - name: Smoke-test bulk image before push
+        run: |
+          set -euo pipefail
+          REPO="${{ steps.meta.outputs.repo }}"
+
+          docker run --rm --platform=linux/amd64 "${REPO}:bulk" aria --version
+
+          docker run --rm --platform=linux/amd64 -e ARIA_AIR_GAPPED=1 \
+            "${REPO}:bulk" aria demo --pseudorep --auto --no-open
+
+          DEMO_JSON="$(docker run --rm --platform=linux/amd64 -e ARIA_AIR_GAPPED=1 \
+            "${REPO}:bulk" aria demo --auto --no-open --json)"
+          printf '%s\n' "${DEMO_JSON}"
+          printf '%s\n' "${DEMO_JSON}" | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          assert data.get('status') == 'completed', f'Unexpected demo status: {data}'
+          assert data.get('report_html'), f'Missing report_html in demo output: {data}'
+          print('BULK_DEMO_E2E_OK', data.get('experiment_id'), data.get('elapsed_seconds'))
+          "
+
+          docker run --rm --platform=linux/amd64 "${REPO}:bulk" \
+            python -c "import importlib.util, aria.web_server, aria.ui.web_app, openpyxl, defusedxml, xlrd, pydeseq2; forbidden = [p for p in ('scanpy', 'squidpy', 'cell2location', 'leidenalg', 'torch', 'scvi') if importlib.util.find_spec(p)]; assert not forbidden, f'Unexpected heavy packages in bulk image: {forbidden}'; print('BULK_IMPORTS_OK')"
 
       - name: Log in to GitHub Container Registry (GHCR)
         uses: docker/login-action@v3
@@ -27,7 +97,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Compute image tags & lock digest
+      - name: Push verified bulk image tags (linux/amd64)
+        run: |
+          REPO="${{ steps.meta.outputs.repo }}"
+          VER="${{ steps.meta.outputs.version_tag }}"
+          docker push "${REPO}:bulk"
+          docker push "${REPO}:bulk-${VER}"
+
+  publish-rna-image:
+    name: Build, smoke-test & publish RNA image (linux/amd64)
+    if: github.event_name == 'push' || inputs.images == 'rna' || inputs.images == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image tags & RNA env digest
         id: meta
         run: |
           OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
@@ -35,28 +119,48 @@ jobs:
           echo "repo=ghcr.io/${OWNER_LOWER}/aria-omics" >> "$GITHUB_OUTPUT"
           echo "env_sha=${ENV_SHA}" >> "$GITHUB_OUTPUT"
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            TAG_VER="${GITHUB_REF_NAME}"
-            echo "version_tag=${TAG_VER}" >> "$GITHUB_OUTPUT"
+            echo "version_tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           else
             echo "version_tag=main" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build common base image
+      - name: Build common base image (linux/amd64)
         run: |
-          docker build -f docker/Dockerfile.base -t aria-base:publish \
+          docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:publish \
             --build-arg ARIA_IMAGE_REVISION="${GITHUB_SHA}" .
 
-      - name: Build and push RNA image (works for `aria web`, `aria demo`, `aria`)
+      - name: Build full RNA image (linux/amd64)
         run: |
           REPO="${{ steps.meta.outputs.repo }}"
           VER="${{ steps.meta.outputs.version_tag }}"
-          docker build -f docker/Dockerfile.rna \
+          docker build --platform=linux/amd64 -f docker/Dockerfile.rna \
             --build-arg ARIA_BASE_IMAGE=aria-base:publish \
             --build-arg ARIA_IMAGE_ENV_SHA="${{ steps.meta.outputs.env_sha }}" \
             -t "${REPO}:rna" \
             -t "${REPO}:rna-${VER}" \
             -t "${REPO}:latest" .
-          docker run --rm "${REPO}:rna" aria demo --pseudorep --auto --no-open
+
+      - name: Smoke-test RNA image before push
+        run: |
+          set -euo pipefail
+          REPO="${{ steps.meta.outputs.repo }}"
+          docker run --rm --platform=linux/amd64 "${REPO}:rna" aria --version
+          docker run --rm --platform=linux/amd64 -e ARIA_AIR_GAPPED=1 \
+            "${REPO}:rna" aria demo --pseudorep --auto --no-open
+          docker run --rm --platform=linux/amd64 "${REPO}:rna" \
+            python -c "import aria.web_server, aria.ui.web_app, openpyxl, defusedxml, xlrd, pydeseq2, scanpy; print('RNA_IMPORTS_OK')"
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push verified RNA image tags (linux/amd64)
+        run: |
+          REPO="${{ steps.meta.outputs.repo }}"
+          VER="${{ steps.meta.outputs.version_tag }}"
           docker push "${REPO}:rna"
           docker push "${REPO}:rna-${VER}"
           docker push "${REPO}:latest"

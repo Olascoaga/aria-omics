@@ -40,7 +40,7 @@ from aria.init_cli import (
     write_provider_config,
 )
 from aria.ui.web_app import render_token_login_html, render_web_app_html
-from aria.utils.environment_manager import env_manager
+from aria.utils.environment_manager import EnvironmentManager, env_manager
 from aria.version import __version__
 
 DEFAULT_WEB_HOST = "127.0.0.1"
@@ -1226,11 +1226,15 @@ class _ARIAWebHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/status":
+            envs = env_manager.check_environments()
+            image_kind = EnvironmentManager.sealed_image_kind()
             self._send_json(
                 {
                     "version": __version__,
                     "provider": get_provider_status(state.config_dir, probe_ollama=True),
-                    "environments": env_manager.check_environments(),
+                    "environments": envs,
+                    "image_kind": image_kind,
+                    "bulk_rna_ready": bool(envs.get("rna", False) or image_kind == "bulk"),
                 }
             )
             return

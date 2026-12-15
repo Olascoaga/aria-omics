@@ -166,22 +166,70 @@ class SetupAgent(BaseAgent):
         actions  = []
         warnings = []
 
-        # ── 1. Conda ──────────────────────────────────────────────────────
-        conda_cmd = self._ensure_conda(experiment_id, actions, warnings)
-        if conda_cmd is None:
-            return self._fatal(experiment_id, warnings,
-                "Could not find or install conda. "
-                "Please install Miniforge from: "
-                "https://github.com/conda-forge/miniforge/releases/latest"
-            )
-
-        # ── 2. Conda environments ─────────────────────────────────────────
+        # ── 1 & 2. Conda + Conda environments ─────────────────────────────
         needed_envs = self._needed_envs(modalities, has_fastq, exp_ctx=exp_ctx)
-        for env_name in needed_envs:
-            self._ensure_env(
-                env_name, conda_cmd,
-                experiment_id, actions, warnings
+        needs_star = has_fastq and any(
+            m in modalities for m in ("bulk_RNA", "bulk_RNA_raw")
+        )
+        needs_kb = has_fastq and (
+            "scRNA" in modalities
+            or bool(exp_ctx.get("multiome_fastq_manifest"))
+            or (
+                isinstance(exp_ctx.get("paired_multiome_contract"), dict)
+                and exp_ctx["paired_multiome_contract"].get("source") == "paired_fastq_manifest"
             )
+        )
+        sealed_kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        all_sealed = (
+            bool(sealed_kind)
+            and bool(needed_envs)
+            and all(
+                self._sealed_image_provides_env(
+                    env_name, modalities=modalities, has_fastq=has_fastq
+                )
+                for env_name in needed_envs
+            )
+            and not needs_star
+            and not needs_kb
+        )
+
+        conda_cmd: Optional[str] = None
+        if all_sealed:
+            log.debug(
+                "Sealed container image (ARIA_IMAGE_KIND=%s) satisfies all required "
+                "environments (%s); skipping conda discovery.",
+                sealed_kind,
+                ", ".join(needed_envs),
+            )
+        else:
+            if (
+                sealed_kind == "bulk"
+                and not shutil.which("mamba")
+                and not shutil.which("conda")
+            ):
+                return self._fatal(
+                    experiment_id,
+                    warnings,
+                    "Sealed container image ARIA_IMAGE_KIND=bulk supports only "
+                    "bulk RNA-seq count-matrix execution (requested modalities: "
+                    f"{sorted(modalities)}, has_fastq={has_fastq}). "
+                    "Use docker/Dockerfile.rna for scRNA-seq or install the "
+                    "required stack locally with `aria setup`.",
+                )
+            conda_cmd = self._ensure_conda(experiment_id, actions, warnings)
+            if conda_cmd is None:
+                return self._fatal(experiment_id, warnings,
+                    "Could not find or install conda. "
+                    "Please install Miniforge from: "
+                    "https://github.com/conda-forge/miniforge/releases/latest"
+                )
+            for env_name in needed_envs:
+                self._ensure_env(
+                    env_name, conda_cmd,
+                    experiment_id, actions, warnings,
+                    modalities=modalities,
+                    has_fastq=has_fastq,
+                )
 
         # ── 3. Reference genome + GTF ─────────────────────────────────────
         audited_genome = exp_ctx.get("genome")
@@ -191,20 +239,22 @@ class SetupAgent(BaseAgent):
         genome_cfg = {}
 
         if genome_key:
-            self.publish_status(
-                experiment_id,
-                f"Checking reference genome ({genome_key})...",
-                0.6,
-            )
-            genome_cfg = self._ensure_genome(
-                genome_key, experiment_id, actions, warnings
-            )
+            if sealed_kind == "bulk" and not has_fastq:
+                # Reuse locally staged annotation/FASTA if mounted; never attempt
+                # a multi-GB Ensembl FASTA download inside a lean count-matrix image.
+                genome_cfg = self._local_staged_genome_cfg(genome_key, [])
+            else:
+                self.publish_status(
+                    experiment_id,
+                    f"Checking reference genome ({genome_key})...",
+                    0.6,
+                )
+                genome_cfg = self._ensure_genome(
+                    genome_key, experiment_id, actions, warnings
+                )
 
             # ── 4. STAR index (bulk RNA FASTQ lanes only) ────────────────
-            needs_star = has_fastq and any(
-                m in modalities for m in ("bulk_RNA", "bulk_RNA_raw")
-            )
-            if needs_star and genome_cfg.get("fasta_ready"):
+            if needs_star and genome_cfg.get("fasta_ready") and conda_cmd:
                 self.publish_status(
                     experiment_id,
                     f"Checking STAR index ({genome_key})...",
@@ -216,15 +266,7 @@ class SetupAgent(BaseAgent):
                 )
 
             # ── 5. kb-python index + t2g (scRNA / Multiome FASTQ lanes) ──
-            needs_kb = has_fastq and (
-                "scRNA" in modalities
-                or bool(exp_ctx.get("multiome_fastq_manifest"))
-                or (
-                    isinstance(exp_ctx.get("paired_multiome_contract"), dict)
-                    and exp_ctx["paired_multiome_contract"].get("source") == "paired_fastq_manifest"
-                )
-            )
-            if needs_kb and genome_cfg.get("fasta_ready") and genome_cfg.get("gtf_ready"):
+            if needs_kb and genome_cfg.get("fasta_ready") and genome_cfg.get("gtf_ready") and conda_cmd:
                 self.publish_status(
                     experiment_id,
                     f"Checking kb-python transcriptome index ({genome_key})...",
@@ -414,13 +456,44 @@ class SetupAgent(BaseAgent):
             envs.append(by_stack["integration"])
         return list(dict.fromkeys(envs))
 
+    @staticmethod
+    def _sealed_image_provides_env(
+        env_name: str,
+        *,
+        modalities: Optional[dict] = None,
+        has_fastq: bool = False,
+    ) -> bool:
+        """Return True when the active sealed container image provides ``env_name``.
+
+        Full per-modality images (``ARIA_IMAGE_KIND=<stack>``) satisfy their own
+        registered stack. The lean ``bulk`` image satisfies ONLY the bulk RNA-seq
+        count-matrix subset of ``aria-rna-env`` (never scRNA, chromatin, spatial,
+        or raw FASTQ lanes).
+        """
+        sealed_kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        if not sealed_kind:
+            return False
+        by_stack = environment_names_by_stack()
+        if by_stack.get(sealed_kind) == env_name:
+            return True
+        if sealed_kind == "bulk" and env_name == by_stack.get("rna"):
+            if has_fastq or not modalities:
+                return False
+            return set(modalities) == {"bulk_RNA"}
+        return False
+
     def _ensure_env(self, env_name: str, conda_cmd: str,
                      experiment_id: str,
-                     actions: list, warnings: list):
+                     actions: list, warnings: list,
+                     *,
+                     modalities: Optional[dict] = None,
+                     has_fastq: bool = False):
         """Create aria conda env from exact lockfiles (preferred on Linux x64)
         or bundled YAML fallback if not present."""
-        sealed_kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
-        if sealed_kind and environment_names_by_stack().get(sealed_kind) == env_name:
+        if self._sealed_image_provides_env(
+            env_name, modalities=modalities, has_fastq=has_fastq
+        ):
+            sealed_kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
             log.debug(
                 "Sealed container image (ARIA_IMAGE_KIND=%s) already provides '%s'.",
                 sealed_kind,

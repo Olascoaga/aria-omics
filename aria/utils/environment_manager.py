@@ -121,6 +121,15 @@ class EnvironmentManager:
     # Files live in <workspace>/failed/ — older runs are evicted FIFO.
     MAX_FAILED_RUNS = 20
 
+    # Explicit script allowlist for the lean bulk container image
+    # (`ARIA_IMAGE_KIND=bulk`, `docker/Dockerfile.bulk`). That image ships
+    # pyDESeq2 and the bulk RNA matrix stack without single-cell dependencies
+    # (scanpy/leidenalg/squidpy), so every other script on `stack="rna"` and
+    # every other stack fails closed before launching a subprocess.
+    _SEALED_BULK_RNA_SCRIPTS: frozenset[str] = frozenset({
+        "rna_bulk_de.py",
+    })
+
     def __init__(self, workspace_dir: str = "~/.aria/workspace"):
         self.workspace = Path(workspace_dir).expanduser()
         self.workspace.mkdir(parents=True, exist_ok=True)
@@ -202,15 +211,28 @@ class EnvironmentManager:
             try:
                 env_name = self._resolve_env(stack)
             except MissingEnvironment as exc:
-                result = {
-                    "status": "error",
-                    "error_type": "MissingEnvironment",
-                    "stack": exc.stack,
-                    "environment": exc.environment,
-                    "details": str(exc),
-                    "setup_spec": str(ENVIRONMENT_SPECS[stack].yml_path),
-                }
-                return result
+                if self._sealed_container_allows_script(stack, resolved_script):
+                    env_name = self.STACKS[stack]
+                else:
+                    details = str(exc)
+                    if self.sealed_image_kind() == "bulk" and stack == "rna":
+                        details = (
+                            f"Script '{resolved_script.name}' requires the full "
+                            f"'{exc.environment}' stack (including single-cell "
+                            "dependencies such as scanpy and leidenalg), which is "
+                            "not included in the lean bulk container image "
+                            "(ARIA_IMAGE_KIND=bulk). Use docker/Dockerfile.rna or "
+                            "install 'aria-rna-env' locally (`aria setup rna`)."
+                        )
+                    result = {
+                        "status": "error",
+                        "error_type": "MissingEnvironment",
+                        "stack": exc.stack,
+                        "environment": exc.environment,
+                        "details": details,
+                        "setup_spec": str(ENVIRONMENT_SPECS[stack].yml_path),
+                    }
+                    return result
 
             # 2. Write parameters to input file after schema validation. The
             # live IPC file needs real paths, but failed-run archives redact it
@@ -491,16 +513,48 @@ class EnvironmentManager:
                     pass
 
     @classmethod
+    def sealed_image_kind(cls) -> str | None:
+        """Return the ``ARIA_IMAGE_KIND`` stamp when non-empty and not ``unknown``."""
+        kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        return kind if kind and kind != "unknown" else None
+
+    @classmethod
     def _sealed_container_stack(cls) -> str | None:
         """Return the active stack key inside a sealed per-modality ARIA image.
 
         Official ARIA Dockerfiles (``docker/Dockerfile.<stack>``) install one
         validated scientific environment into the container's base interpreter
         and stamp ``ARIA_IMAGE_KIND=<stack>``. Only that exact matching stack
-        is considered present; every other stack still fails closed.
+        is considered present; every other stack still fails closed. The lean
+        ``bulk`` image is intentionally NOT mapped here so ``check_environments()``
+        never misreports the full ``aria-rna-env`` (with scanpy) as installed.
         """
-        kind = os.environ.get("ARIA_IMAGE_KIND", "").strip().lower()
+        kind = cls.sealed_image_kind()
         return kind if kind in cls.STACKS else None
+
+    @classmethod
+    def _sealed_container_allows_script(
+        cls,
+        stack: str,
+        resolved_script: Path,
+    ) -> bool:
+        """Return True when the active sealed image may execute ``resolved_script``."""
+        if cls._sealed_container_stack() == stack:
+            return True
+        if cls.sealed_image_kind() == "bulk" and stack == "rna":
+            scripts_dir = (_ARIA_PACKAGE_ROOT / "aria" / "scripts").resolve()
+            real_script = resolved_script.resolve()
+            return (
+                real_script.name in cls._SEALED_BULK_RNA_SCRIPTS
+                and real_script.parent == scripts_dir
+            )
+        return False
+
+    def is_bulk_rna_ready(self) -> bool:
+        """Return True when bulk RNA-seq count-matrix execution can run."""
+        if self.sealed_image_kind() == "bulk":
+            return True
+        return bool(self.check_environments().get("rna", False))
 
     def _build_stack_command(
         self,
@@ -512,7 +566,10 @@ class EnvironmentManager:
         output_file: Path,
     ) -> list[str]:
         named = getattr(self, "_named_conda_envs", set()) or set()
-        if self._sealed_container_stack() == stack and env_name not in named:
+        if (
+            self._sealed_container_allows_script(stack, resolved_script)
+            and env_name not in named
+        ):
             return [
                 sys.executable,
                 str(resolved_script),
@@ -536,6 +593,7 @@ class EnvironmentManager:
         Returns:
             dict mapping stack name -> True if env exists, False otherwise
         """
+        sealed_kind = self.sealed_image_kind()
         sealed_stack = self._sealed_container_stack()
         if not self._conda_ok:
             return {stack: (stack == sealed_stack) for stack in self.STACKS}
@@ -544,7 +602,7 @@ class EnvironmentManager:
         # subprocess, and run_in_stack used to do it on every dispatch. ARIA's
         # env set does not change mid-run (SetupAgent installs before dispatch,
         # by name, with no aliasing — see B12), so a stable cache key is enough.
-        cache_key = f"process:{sealed_stack or ''}"
+        cache_key = f"process:{sealed_kind or ''}"
         if self._env_cache is not None and self._env_cache_key == cache_key:
             return dict(self._env_cache)
 
@@ -575,11 +633,14 @@ class EnvironmentManager:
         envs    = self.check_environments()
         ready   = [s for s, ok in envs.items() if ok]
         missing = [s for s, ok in envs.items() if not ok]
+        sealed_kind = self.sealed_image_kind()
         return {
             "conda_available": self._conda_ok,
             "environments":    envs,
             "ready_stacks":    ready,
             "missing_stacks":  missing,
+            "sealed_image_kind": sealed_kind,
+            "bulk_rna_ready":  bool(envs.get("rna", False) or sealed_kind == "bulk"),
             "fallback_active": False,
             "fail_closed": bool(missing),
         }

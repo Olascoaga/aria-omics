@@ -60,6 +60,26 @@ class scRNAAgent(
         if not files:
             return {"status": "failed", "reason": "no_scrna_files"}
 
+        from aria.utils.environment_manager import EnvironmentManager
+
+        if (
+            EnvironmentManager.sealed_image_kind() == "bulk"
+            and not self.env.check_environments().get("rna", False)
+        ):
+            details = (
+                "scRNA-seq is not supported in the lean bulk container image "
+                "(ARIA_IMAGE_KIND=bulk excludes scanpy and leidenalg). "
+                "Use docker/Dockerfile.rna or install 'aria-rna-env' locally "
+                "(`aria setup rna`)."
+            )
+            self.publish_status(experiment_id, details, 1.0)
+            return {
+                "status": "failed",
+                "reason": "unsupported_in_bulk_image",
+                "error_type": "MissingEnvironment",
+                "details": details,
+            }
+
         self.publish_status(experiment_id, "scRNAAgent starting...", 0.0)
         findings: dict = {}
 

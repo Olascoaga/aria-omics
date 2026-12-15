@@ -1,0 +1,61 @@
+name: aria-bulk-env
+
+# Lean bulk RNA-seq count-matrix container environment (docker/Dockerfile.bulk).
+# Provides the ARIA orchestrator core (pyproject.toml) plus the differential
+# expression, pathway enrichment, spreadsheet intake, and headless plotting
+# dependencies required by `aria demo`, `aria web`, and `BulkRNAAgent`
+# (`aria/scripts/rna_bulk_de.py`).
+#
+# Intentionally excludes single-cell, spatial, graph-clustering, and
+# deep-learning stacks; those remain in `envs/aria-rna-env.yml`
+# (`docker/Dockerfile.rna`).
+channels:
+  - conda-forge
+channel_priority: strict
+
+dependencies:
+  - python=3.11
+  - pip
+  - setuptools>=64
+  - wheel
+
+  # ── Core scientific stack (aligned with pydeseq2>=0.5 & pyproject.toml) ──
+  - numpy>=2.0,<3.0
+  - pandas>=2.2,<3.0
+  - scipy>=1.12,<2.0
+  - scikit-learn>=1.4,<2.0
+  - statsmodels>=0.14,<1.0
+  - h5py>=3.9,<4.0
+  - hdf5
+  - anndata>=0.11,<1.0
+
+  # ── Visualization (headless Agg backend, no Qt GUI packages) ─────────────
+  - matplotlib-base>=3.9,<4.0
+  - seaborn>=0.12,<1.0
+
+  - pip:
+    # Core orchestrator runtime dependencies (matches pyproject.toml ceilings)
+    - anthropic>=0.25.0,<1.0
+    - litellm>=1.30.0,<2.0
+    - rich>=13.7.0,<16.0
+    - tiktoken>=0.6.0,<1.0
+    - pyyaml>=6.0,<7.0
+    - requests>=2.31.0,<3.0
+    - tqdm>=4.66.0,<5.0
+    - click>=8.1.0,<9.0
+    - pydantic>=2.0.0,<3.0
+
+    # Bulk RNA-seq differential expression & pathway analysis
+    - pydeseq2>=0.5
+    - formulaic>=1.0.2
+    - formulaic-contrasts>=0.2.0
+    - blitzgsea>=1.3
+    - gseapy>=1.0
+
+    # Spreadsheet intake (openpyxl + defusedxml hardening + legacy .xls)
+    - openpyxl>=3.1
+    - defusedxml>=0.7
+    - xlrd>=2.0
+
+    # Container self-verification test runner
+    - pytest>=7.4

@@ -275,8 +275,7 @@ def run_demo_workflow(
     from aria.runtime.experiment_view import build_snapshot
 
     if scenario == "independent_donors":
-        envs = env_manager.check_environments()
-        if not envs.get("rna", False):
+        if not env_manager.is_bulk_rna_ready():
             return {
                 "status": "missing_environment",
                 "missing_stack": "rna",

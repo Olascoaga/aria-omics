@@ -1,20 +1,40 @@
 # Cross-platform launcher for ARIA Web Workspace (macOS, Windows, Linux).
+# Defaults to the lean bulk RNA-seq count-matrix image (`aria-bulk:local`, linux/amd64).
 #
-# Option 1 — Prebuilt GHCR image (zero Conda or local build required):
-#   docker compose up
-#   -> Open http://localhost:8765 in your browser.
+# Build locally from a git checkout (two stages share the cached base layer):
+#   docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:local \
+#     --build-arg ARIA_IMAGE_REVISION="$(git rev-parse HEAD)" .
+#   docker compose up --build
 #
-# Option 2 — Build locally from a git checkout:
-#   docker build -f docker/Dockerfile.base -t aria-base:local .
-#   docker build -f docker/Dockerfile.rna  -t aria-rna:local .
-#   ARIA_IMAGE=aria-rna:local docker compose up --no-build
+# Or build both explicitly and launch without rebuilding:
+#   docker build --platform=linux/amd64 -f docker/Dockerfile.bulk -t aria-bulk:local \
+#     --build-arg ARIA_IMAGE_ENV_SHA="$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1)" .
+#   docker compose up --no-build
+#
+# Once the linux/amd64 GHCR `:bulk` image is published and verified green in CI,
+# you may also run:
+#   ARIA_IMAGE=ghcr.io/olascoaga/aria-omics:bulk docker compose up --no-build
+#
+# Open the printed `http://127.0.0.1:8765/?token=...` URL in your browser (or set
+# ARIA_WEB_TOKEN to a fixed token of at least 16 printable ASCII characters).
+# If you override ARIA_WEB_PORT to a port other than 8765, also set
+# ARIA_WEB_ALLOWED_HOSTS=127.0.0.1:<port> so Host-header validation accepts it.
 
 services:
   aria-web:
-    image: ${ARIA_IMAGE:-ghcr.io/olascoaga/aria-omics:rna}
+    image: ${ARIA_IMAGE:-aria-bulk:local}
+    # Apple Silicon Macs use Rosetta emulation until native ARM64 CI is validated.
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.bulk
+      args:
+        ARIA_BASE_IMAGE: ${ARIA_BASE_IMAGE:-aria-base:local}
     ports:
-      - "${ARIA_WEB_PORT:-8765}:8765"
+      - "127.0.0.1:${ARIA_WEB_PORT:-8765}:8765"
     environment:
+      - ARIA_WEB_TOKEN=${ARIA_WEB_TOKEN:-}
+      - ARIA_WEB_ALLOWED_HOSTS=${ARIA_WEB_ALLOWED_HOSTS:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}

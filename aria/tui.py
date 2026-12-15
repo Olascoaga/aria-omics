@@ -1067,6 +1067,9 @@ def _print_llm_runtime_error(exc: RuntimeError) -> bool:
 def main():
     args = [arg for arg in sys.argv[1:]
             if arg not in ("--reproducible", "--hypotheses")]
+    if args and args[0] in ("-V", "--version", "version"):
+        print(f"aria-omics {__version__}")
+        return
     if args and args[0] in ("-h", "--help", "help"):
         console.print(
             f"\n[bold {C['cyan']}]ARIA v{__version__}[/] — Evidence-Governed Multi-Omics Analysis\n\n"

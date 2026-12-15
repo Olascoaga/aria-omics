@@ -7,12 +7,14 @@
 #     --build-arg ARIA_IMAGE_REVISION=$(git rev-parse HEAD) .
 #   docker build -f docker/Dockerfile.rna -t aria-rna:local \
 #     --build-arg ARIA_IMAGE_ENV_SHA=$(sha256sum envs/aria-rna-env.yml | cut -d' ' -f1) .
-# Run local browser UI (Mac / Windows / Linux, zero Conda setup):
-#   docker run --rm -p 8765:8765 -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria \
-#     ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+# Run local browser UI (loopback-only bind; open the printed URL with ?token=...;
+# for bulk RNA count matrices only, prefer the leaner docker/Dockerfile.bulk):
+#   docker run --rm --platform=linux/amd64 -p 127.0.0.1:8765:8765 \
+#     -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria \
+#     aria-rna:local aria web --host 0.0.0.0 --port 8765 --no-open
 # Run 1-minute offline demo:
-#   docker run --rm -v "$HOME/.aria":/home/mambauser/.aria \
-#     ghcr.io/olascoaga/aria-omics:rna aria demo --auto --no-open
+#   docker run --rm --platform=linux/amd64 -v "$HOME/.aria":/home/mambauser/.aria \
+#     aria-rna:local aria demo --auto --no-open
 # Run TUI:
 #   docker run --rm -it -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria aria-rna:local aria
 ARG ARIA_BASE_IMAGE=aria-base:local
@@ -25,15 +27,36 @@ RUN micromamba install -y -n base -c conda-forge python-annoy && \
     micromamba install -y -n base -f /opt/aria/envs/aria-rna-env.yml && \
     micromamba clean --all --yes
 
-# Install ARIA itself into the solved environment.
-RUN python -m pip install --no-deps -e /opt/aria
+# Install missing pyproject.toml orchestrator/core runtime dependencies (plus
+# spreadsheet parsers) BEFORE editable `--no-deps` installation of ARIA.
+# envs/aria-rna-env.yml contains only the scientific stack, so a bare `--no-deps`
+# install left `aria`, `aria web`, and `aria demo` missing core imports.
+# Constraining the already-solved conda scientific packages prevents pip from
+# silently upgrading or downgrading the pinned numpy/pandas/scipy/anndata/h5py stack.
+RUN python -c "import importlib.metadata as m; pkgs = ('numpy', 'pandas', 'scipy', 'anndata', 'h5py', 'scikit-learn', 'matplotlib', 'numba', 'llvmlite', 'scanpy', 'pydeseq2'); open('/tmp/conda-constraints.txt', 'w').write('\n'.join(f'{p}=={m.version(p)}' for p in pkgs) + '\n')" && \
+    python -m pip install --no-cache-dir -c /tmp/conda-constraints.txt \
+      "anthropic>=0.25.0,<1.0" \
+      "litellm>=1.30.0,<2.0" \
+      "rich>=13.7.0,<16.0" \
+      "tiktoken>=0.6.0,<1.0" \
+      "pyyaml>=6.0,<7.0" \
+      "requests>=2.31.0,<3.0" \
+      "tqdm>=4.66.0,<5.0" \
+      "click>=8.1.0,<9.0" \
+      "pydantic>=2.0.0,<3.0" \
+      "openpyxl>=3.1" \
+      "defusedxml>=0.7" \
+      "xlrd>=2.0" && \
+    rm -f /tmp/conda-constraints.txt && \
+    python -m pip install --no-cache-dir --no-deps -e /opt/aria
 
 # Env-lock identity: sha256 of the solved env yml pins the science stack; the
 # registry digest (ARIA_IMAGE_DIGEST) is supplied at run time by the publisher.
 ARG ARIA_IMAGE_ENV_SHA=unknown
 ENV ARIA_IMAGE_KIND=rna \
     ARIA_IMAGE_ENV_SHA=${ARIA_IMAGE_ENV_SHA} \
-    NUMBA_CACHE_DIR=/tmp/numba_cache
+    NUMBA_CACHE_DIR=/tmp/numba_cache \
+    MPLCONFIGDIR=/tmp/matplotlib
 
 LABEL org.opencontainers.image.title="aria-rna" \
       org.opencontainers.image.description="ARIA scRNA/bulk-RNA reproducible image"

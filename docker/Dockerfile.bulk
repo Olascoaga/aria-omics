@@ -1,0 +1,53 @@
+# ARIA lean bulk RNA-seq count-matrix image (linux/amd64).
+# FROM the common base; adds the lean bulk RNA environment
+# (`envs/aria-bulk-env.yml`, excluding single-cell, spatial, graph-clustering,
+# and deep-learning stacks) plus ARIA and its full pyproject.toml runtime
+# dependencies.
+#
+# Build (two stages share the cached base layer):
+#   docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:local \
+#     --build-arg ARIA_IMAGE_REVISION=$(git rev-parse HEAD) .
+#   docker build --platform=linux/amd64 -f docker/Dockerfile.bulk -t aria-bulk:local \
+#     --build-arg ARIA_IMAGE_ENV_SHA=$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1) .
+# Run local browser UI (loopback-only bind; open the printed URL with ?token=...):
+#   docker run --rm --platform=linux/amd64 -p 127.0.0.1:8765:8765 \
+#     -v "$PWD":/work -v "$HOME/.aria":/home/mambauser/.aria \
+#     aria-bulk:local aria web --host 0.0.0.0 --port 8765 --no-open
+# Run 1-minute offline demo (zero API key required):
+#   docker run --rm --platform=linux/amd64 -v "$HOME/.aria":/home/mambauser/.aria \
+#     aria-bulk:local aria demo --auto --no-open
+# Run TUI:
+#   docker run --rm -it --platform=linux/amd64 -v "$PWD":/work \
+#     -v "$HOME/.aria":/home/mambauser/.aria aria-bulk:local aria
+ARG ARIA_BASE_IMAGE=aria-base:local
+FROM ${ARIA_BASE_IMAGE}
+
+ARG MAMBA_DOCKERFILE_ACTIVATE=1
+RUN PIP_NO_CACHE_DIR=1 micromamba install -y -n base -f /opt/aria/envs/aria-bulk-env.yml && \
+    micromamba clean --all --yes
+
+# Install ARIA with full dependency resolution so every runtime dependency
+# declared in pyproject.toml is verified/present inside the sealed image.
+RUN python -m pip install --no-cache-dir -e /opt/aria
+
+# Ensure /work is writable by the non-root micromamba user even when no host
+# volume is mounted.
+USER root
+RUN mkdir -p /work && chown "$MAMBA_USER:$MAMBA_USER" /work
+USER $MAMBA_USER
+
+# Env-lock identity: sha256 of envs/aria-bulk-env.yml pins the lean bulk spec;
+# the registry digest (ARIA_IMAGE_DIGEST) is supplied at run time by the publisher.
+ARG ARIA_IMAGE_ENV_SHA=unknown
+ENV ARIA_IMAGE_KIND=bulk \
+    ARIA_IMAGE_ENV_SHA=${ARIA_IMAGE_ENV_SHA} \
+    NUMBA_CACHE_DIR=/tmp/numba_cache \
+    MPLCONFIGDIR=/tmp/matplotlib
+
+LABEL org.opencontainers.image.title="aria-bulk" \
+      org.opencontainers.image.description="ARIA lean bulk RNA-seq count-matrix image (linux/amd64)"
+
+WORKDIR /work
+EXPOSE 8765
+ENTRYPOINT ["/usr/local/bin/_entrypoint.sh"]
+CMD ["aria"]

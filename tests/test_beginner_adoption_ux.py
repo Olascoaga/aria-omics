@@ -930,9 +930,163 @@ def test_sealed_container_stack_matches_only_its_own_kind_and_fails_closed(monke
         mgr._resolve_env("hic")
 
 
+def test_sealed_bulk_container_allows_only_bulk_de_and_fails_closed(monkeypatch, tmp_path):
+    from aria.agents.scrna.agent import scRNAAgent
+    from aria.agents.setup_agent import SetupAgent
+    from aria.utils import environment_manager as em
+
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("ARIA_IMAGE_KIND", "bulk")
+    mgr = EnvironmentManager.__new__(EnvironmentManager)
+    mgr.workspace = tmp_path / "ws"
+    mgr.workspace.mkdir()
+    (mgr.workspace / "failed").mkdir()
+    mgr._conda_ok = False
+    mgr._env_cache = None
+    mgr._env_cache_key = None
+    mgr._named_conda_envs = set()
+
+    # Lean bulk image must NOT claim full aria-rna-env (with scanpy) is installed.
+    envs = mgr.check_environments()
+    assert envs["rna"] is False
+    assert all(ok is False for ok in envs.values())
+    assert mgr.is_bulk_rna_ready() is True
+    assert mgr.get_status_report()["bulk_rna_ready"] is True
+    assert mgr.get_status_report()["sealed_image_kind"] == "bulk"
+
+    for stack in EnvironmentManager.STACKS:
+        with pytest.raises(MissingEnvironment):
+            mgr._resolve_env(stack)
+
+    bulk_script = root / "aria" / "scripts" / "rna_bulk_de.py"
+    assert mgr._sealed_container_allows_script("rna", bulk_script) is True
+    cmd = mgr._build_stack_command(
+        stack="rna",
+        env_name="aria-rna-env",
+        resolved_script=bulk_script,
+        input_file=tmp_path / "in.json",
+        output_file=tmp_path / "out.json",
+    )
+    assert cmd[0] == sys.executable
+
+    # Spoofed script with the same basename outside aria/scripts/ is rejected.
+    spoof = tmp_path / "rna_bulk_de.py"
+    spoof.write_text("# spoof\n", encoding="utf-8")
+    assert mgr._sealed_container_allows_script("rna", spoof) is False
+
+    # Every non-bulk RNA script and every other stack fails closed without Popen.
+    monkeypatch.setattr(em, "contract_for_script", lambda _p: None)
+    monkeypatch.setattr(
+        em.subprocess,
+        "Popen",
+        lambda *a, **k: pytest.fail("blocked script/stack must not launch subprocess"),
+    )
+    for bad_script in (
+        "aria/scripts/rna_qc.py",
+        "aria/scripts/rna_clustering.py",
+        "aria/scripts/rna_pseudobulk_de.py",
+        "aria/scripts/chromatin_bulk_diffacc.py",
+        "aria/scripts/cross_modal_concordance.py",
+        str(spoof),
+    ):
+        res = mgr.run_in_stack("rna", bad_script, {}, timeout=120)
+        assert res["status"] == "error", bad_script
+        assert res["error_type"] == "MissingEnvironment", bad_script
+        assert "ARIA_IMAGE_KIND=bulk" in res["details"], bad_script
+        assert "Dockerfile.rna" in res["details"], bad_script
+
+    for other_stack in ("rnaseq", "chromatin", "hic", "integration", "tobias", "ingestion", "atacseq", "benchmark", "spatial"):
+        res = mgr.run_in_stack(other_stack, str(bulk_script), {}, timeout=120)
+        assert res["status"] == "error", other_stack
+        assert res["error_type"] == "MissingEnvironment", other_stack
+
+    # SetupAgent accepts bulk_RNA count matrix without conda or downloading genomes,
+    # and fails closed on scRNA or raw FASTQ when conda/mamba are absent.
+    import aria.agents.setup_agent as sa_mod
+
+    sa = SetupAgent.__new__(SetupAgent)
+    sa.genomes_dir = tmp_path / "genomes"
+    sa.publish_status = lambda *a, **k: None
+    sa.publish_finding = lambda *a, **k: None
+    sa._ensure_conda = lambda *a, **k: pytest.fail("_ensure_conda must not run for bulk matrix in bulk image")
+    sa._ensure_genome = lambda *a, **k: pytest.fail("_ensure_genome must not download FASTA in bulk image")
+    ok_res = sa.run(
+        "exp_bulk_ok",
+        {
+            "exp_context": {
+                "organism": "Homo sapiens",
+                "genome": "hg38",
+                "modalities": {"bulk_RNA": [str(tmp_path / "counts.tsv")]},
+            },
+            "biological_intent": {},
+        },
+    )
+    assert ok_res["status"] == "done"
+
+    monkeypatch.setattr(sa_mod.shutil, "which", lambda _cmd: None)
+    for bad_mods in (
+        {"scRNA": [str(tmp_path / "pbmc.h5ad")]},
+        {"bulk_RNA": [str(tmp_path / "s1_R1.fastq.gz")]},
+        {"bulk_RNA_raw": [str(tmp_path / "s1_R1.fastq.gz")]},
+        {"bulk_RNA": [str(tmp_path / "counts.tsv")], "scRNA": [str(tmp_path / "pbmc.h5ad")]},
+    ):
+        bad_res = sa.run(
+            "exp_bulk_bad",
+            {"exp_context": {"modalities": bad_mods}, "biological_intent": {}},
+        )
+        assert bad_res["status"] == "error", bad_mods
+        assert bad_res["error_type"] == "SetupFailed", bad_mods
+        assert "Dockerfile.rna" in bad_res["details"], bad_mods
+
+    # scRNAAgent fails closed immediately inside ARIA_IMAGE_KIND=bulk.
+    sc_agent = scRNAAgent.__new__(scRNAAgent)
+    sc_agent.env = mgr
+    sc_agent.publish_status = lambda *a, **k: None
+    sc_res = sc_agent.run(
+        "exp_sc",
+        {"exp_context": {"modalities": {"scRNA": [str(tmp_path / "pbmc.h5ad")]}}, "biological_intent": {}},
+    )
+    assert sc_res["status"] == "failed"
+    assert sc_res["reason"] == "unsupported_in_bulk_image"
+    assert sc_res["error_type"] == "MissingEnvironment"
+
+    # Allowlisted rna_bulk_de.py dispatches via sys.executable through run_in_stack.
+    launched: list[list[str]] = []
+
+    class _FakeProc:
+        returncode = 0
+
+        def __init__(self, out_path: str):
+            self._out_path = out_path
+
+        def communicate(self, timeout=None):
+            Path(self._out_path).write_text('{"status": "success"}', encoding="utf-8")
+            return ("", "")
+
+    def _fake_popen(cmd_arg, *a, **k):
+        launched.append(list(cmd_arg))
+        return _FakeProc(cmd_arg[-1])
+
+    monkeypatch.setattr(em.subprocess, "Popen", _fake_popen)
+    bulk_run_res = mgr.run_in_stack("rna", "aria/scripts/rna_bulk_de.py", {}, timeout=120)
+    assert bulk_run_res["status"] == "success"
+    assert launched and launched[0][0] == sys.executable
+    assert Path(launched[0][1]).name == "rna_bulk_de.py"
+
+
+def test_aria_cli_version_flag_exits_cleanly(monkeypatch, capsys):
+    from aria import tui
+    from aria.version import __version__
+
+    monkeypatch.setattr(sys, "argv", ["aria", "--version"])
+    tui.main()
+    out = capsys.readouterr().out.strip()
+    assert out == f"aria-omics {__version__}"
+
+
 def test_docker_compose_and_publish_workflow_exist():
     root = Path(__file__).resolve().parents[1]
     compose = (root / "docker-compose.yml").read_text(encoding="utf-8")
-    assert "8765" in compose and "aria" in compose and "web" in compose
+    assert "127.0.0.1:" in compose and "8765" in compose and "aria" in compose and "web" in compose
     wf = (root / ".github" / "workflows" / "publish-docker.yml").read_text(encoding="utf-8")
-    assert "ghcr.io" in wf and "Dockerfile.rna" in wf
+    assert "ghcr.io" in wf and "Dockerfile.bulk" in wf and "Dockerfile.rna" in wf

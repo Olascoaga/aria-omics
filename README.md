@@ -28,6 +28,13 @@
   <a href="#documentation-map">Docs</a>
 </p>
 
+> [!TIP]
+> **New to bioinformatics? Start here.**
+> - **No API key required:** run ARIA locally with a built-in deterministic, offline bulk RNA-seq demo (plus a 1-second technical-replicate guard demo) and a drag-and-drop browser workspace (`aria web`).
+> - **Jump straight to setup:** [Quick Start](#quick-start) (local Docker `linux/amd64` bulk image for macOS/Windows/Linux, or native Ubuntu/WSL2 Conda).
+> - **Preview real outputs first:** inspect the [sample HTML report](#interactive-control-center--audited-reports) or browse the [14 reproducible public vignettes](docs/vignettes/README.md) — including a 66-donor human bulk RNA-seq study ([Vignette 01](docs/vignettes/01_bulk_rna_matrix.md)) and a fail-closed technical-replicate trap ([Vignette 14](docs/vignettes/14_seqc_technical_qc_and_concordance.md)).
+> - **Looking for validation evidence?** See the [external benchmarks vs. live CodeAct](#external-benchmarks-vs-live-codeact-v490) and the frozen **`v4.9.7`** preprint evidence freeze ([`inventory.json`](docs/benchmark_results/preprint_v1/inventory.json)).
+
 ---
 
 ## Why ARIA?
@@ -184,16 +191,22 @@ All **19 / 19** automated machine lanes in [`docs/benchmark_results/preprint_v1/
 
 > **New to bioinformatics or using macOS / Windows?** You do **not** need Conda, YAML editing, or even an AI API key to try ARIA. Choose whichever path fits your machine:
 
-### Path 1 — Zero-Setup Browser UI via Docker (macOS, Windows & Linux)
+### Path 1 — Local Docker Browser UI (Bulk RNA Matrices, macOS / Windows / Linux)
 
-Requires only [Docker Desktop](https://www.docker.com/products/docker-desktop/). Runs ARIA's sealed RNA scientific stack and opens a drag-and-drop browser interface on your machine:
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine). Build the lean bulk RNA-seq count-matrix image (`docker/Dockerfile.bulk`, **`linux/amd64` only**; Apple Silicon Macs run under Rosetta emulation until native ARM64 CI is validated) from a local checkout:
 
 ```bash
-docker run --rm -p 8765:8765 -v "$PWD:/work" \
-  ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+git clone https://github.com/Olascoaga/aria-omics.git
+cd aria-omics
+docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:local \
+  --build-arg ARIA_IMAGE_REVISION="$(git rev-parse HEAD)" .
+docker build --platform=linux/amd64 -f docker/Dockerfile.bulk -t aria-bulk:local \
+  --build-arg ARIA_IMAGE_ENV_SHA="$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1)" .
+docker run --rm --platform=linux/amd64 -p 127.0.0.1:8765:8765 -v "$PWD:/work" \
+  aria-bulk:local aria web --host 0.0.0.0 --port 8765 --no-open
 ```
 
-Then open **`http://localhost:8765`** in your browser — click **Quick 1-Min Demo** (zero API key required), drag & drop a gene count spreadsheet (`.tsv`/`.csv`) with the interactive group/donor table, or click **Configure AI / Ollama** in the top bar. You can also launch with `docker compose up` from a cloned repo. *(Or run the 1-minute offline demo directly: `docker run --rm ghcr.io/olascoaga/aria-omics:rna aria demo --auto --no-open`.)*
+The port is published strictly to loopback (**`127.0.0.1:8765`**). Because `aria web` binds `0.0.0.0` inside the container, copy and open the printed startup URL containing the one-time session token (`http://127.0.0.1:8765/?token=...`), or pass a fixed `ARIA_WEB_TOKEN` (at least 16 printable ASCII characters). Inside `aria web`, everything runs locally and the deterministic/offline **Quick 1-Min Demo** requires **zero API key**; you can also upload a count matrix (`.tsv`/`.csv`) with an explicit Sample Sheet or click **Configure AI / Ollama** for optional narrative assistance. *(Or run `docker compose up --build` after building `aria-base:local`, or launch the offline demo directly: `docker run --rm --platform=linux/amd64 aria-bulk:local aria demo --auto --no-open`. For scRNA-seq, build `docker/Dockerfile.rna` instead. Prebuilt GHCR `:bulk` images are `linux/amd64` only and are published once verified green in CI.)*
 
 ### Path 2 — Guided Workstation Setup (Ubuntu 22.04+ / WSL2)
 
@@ -202,8 +215,8 @@ git clone https://github.com/Olascoaga/aria-omics.git
 cd aria-omics
 bash install.sh
 conda activate aria-env
-aria demo               # 1-minute guided walkthrough (zero API key needed)
-aria web                # Local drag-and-drop browser interface (http://localhost:8765)
+aria demo               # 1-minute guided offline demo (zero API key needed)
+aria web                # Local loopback browser workspace (http://127.0.0.1:8765)
 ```
 
 ### Path 3 — Fast Source Install (when Conda / Miniforge is already present)

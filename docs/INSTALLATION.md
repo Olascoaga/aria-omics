@@ -1,17 +1,23 @@
 # Installing ARIA
 
-## Fastest Start (macOS, Windows, or Linux — Zero Bioinformatics Setup)
+## Docker Quick Start (macOS, Windows, or Linux — Bulk RNA Matrices)
 
-If you have [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and want to try ARIA right away without installing Conda, Python, or system libraries:
+If you have [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine) installed and want to run ARIA's browser workspace without installing Conda or system libraries, build the lean bulk RNA-seq count-matrix image (`docker/Dockerfile.bulk`, **`linux/amd64` only**; Apple Silicon Macs run via Rosetta emulation until native ARM64 CI is validated) from a local checkout:
 
 ```bash
-docker run --rm -p 8765:8765 -v "$PWD:/work" \
-  ghcr.io/olascoaga/aria-omics:rna aria web --host 0.0.0.0 --no-open
+git clone https://github.com/Olascoaga/aria-omics.git
+cd aria-omics
+docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:local \
+  --build-arg ARIA_IMAGE_REVISION="$(git rev-parse HEAD)" .
+docker build --platform=linux/amd64 -f docker/Dockerfile.bulk -t aria-bulk:local \
+  --build-arg ARIA_IMAGE_ENV_SHA="$(sha256sum envs/aria-bulk-env.yml | cut -d' ' -f1)" .
+docker run --rm --platform=linux/amd64 -p 127.0.0.1:8765:8765 -v "$PWD:/work" \
+  aria-bulk:local aria web --host 0.0.0.0 --port 8765 --no-open
 ```
 
-Then open **`http://localhost:8765`** in your browser. You can click **Quick 1-Min Demo** immediately (no AI API key needed), drag & drop your own count table with the built-in group/donor editor, or configure Claude, OpenAI, Gemini, or local Ollama from the top-right **Configure AI / Ollama** button.
+The published port is restricted to loopback (**`127.0.0.1:8765`**). Copy and open the printed startup URL containing the one-time session token (`http://127.0.0.1:8765/?token=...`), or pass a fixed `ARIA_WEB_TOKEN` (at least 16 printable ASCII characters). `aria web` runs locally and the deterministic/offline **Quick 1-Min Demo** requires **no AI API key**; you can also upload your own count table with an explicit group/donor sample sheet, or configure Claude, OpenAI, Gemini, or local Ollama from the top-right **Configure AI / Ollama** button.
 
-Alternatively, clone this repository and run `docker compose up`.
+Alternatively, after building `aria-base:local`, run `docker compose up --build` (or run the offline demo directly via `docker run --rm --platform=linux/amd64 aria-bulk:local aria demo --auto --no-open`). Use `docker/Dockerfile.rna` instead if you need single-cell RNA-seq (`scanpy`/`leidenalg`). Prebuilt GHCR `:bulk` images are `linux/amd64` only and are only advertised once verified green in CI.
 
 ---
 
