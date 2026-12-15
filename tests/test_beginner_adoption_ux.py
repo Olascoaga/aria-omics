@@ -85,6 +85,73 @@ def test_demo_staging_produces_clean_independent_donor_matrix(tmp_path):
     assert set(staged["groups"]["control"]).isdisjoint(set(staged["groups"]["treated"]))
 
 
+def test_demo_staging_refuses_non_empty_or_symlink_and_preserves_files(tmp_path):
+    existing = tmp_path / "inputs"
+    existing.mkdir()
+    user_file = existing / "real_counts.tsv"
+    user_file.write_text("precious-user-data", encoding="utf-8")
+
+    with pytest.raises(FileExistsError, match="non-empty"):
+        stage_builtin_demo_dataset(existing)
+
+    assert user_file.read_text(encoding="utf-8") == "precious-user-data"
+    assert not (existing / "demo_counts.tsv").exists()
+
+    # Symlink destination must also be rejected without touching its target.
+    target = tmp_path / "real_target"
+    target.mkdir()
+    target_file = target / "keep.txt"
+    target_file.write_text("intact", encoding="utf-8")
+    link = tmp_path / "link_inputs"
+    link.symlink_to(target, target_is_directory=True)
+    with pytest.raises(FileExistsError, match="symlink"):
+        stage_builtin_demo_dataset(link)
+    assert target_file.read_text(encoding="utf-8") == "intact"
+
+    # A pre-existing empty directory succeeds once, then refuses overwrite.
+    empty_dir = tmp_path / "empty_in"
+    empty_dir.mkdir()
+    stage_builtin_demo_dataset(empty_dir)
+    assert (empty_dir / "demo_counts.tsv").is_file()
+    with pytest.raises(FileExistsError, match="non-empty"):
+        stage_builtin_demo_dataset(empty_dir)
+
+
+def test_demo_workflow_creates_fresh_run_subdir_and_preserves_existing_inputs(tmp_path):
+    pytest.importorskip("litellm")
+    out_dir = tmp_path / "user_project"
+    preexisting_inputs = out_dir / "inputs"
+    preexisting_inputs.mkdir(parents=True)
+    user_file = preexisting_inputs / "real_counts.tsv"
+    user_file.write_text("precious-user-data", encoding="utf-8")
+    user_db = out_dir / "demo_memory.sqlite"
+    user_db.write_text("existing-db", encoding="utf-8")
+
+    res1 = run_demo_workflow(
+        scenario="technical_replicates",
+        auto=True,
+        output_dir=out_dir,
+        open_browser=False,
+        timeout_s=30.0,
+    )
+    res2 = run_demo_workflow(
+        scenario="technical_replicates",
+        auto=True,
+        output_dir=out_dir,
+        open_browser=False,
+        timeout_s=30.0,
+    )
+
+    assert res1["status"] == "blocked_fail_closed"
+    assert res2["status"] == "blocked_fail_closed"
+    assert res1["run_dir"] != res2["run_dir"]
+    assert Path(res1["run_dir"]).parent == out_dir.resolve()
+    assert Path(res2["run_dir"]).parent == out_dir.resolve()
+    assert Path(res1["data_dir"]) != preexisting_inputs.resolve()
+    assert user_file.read_text(encoding="utf-8") == "precious-user-data"
+    assert user_db.read_text(encoding="utf-8") == "existing-db"
+
+
 def test_demo_pseudorep_blocks_fail_closed_at_cp26(tmp_path):
     pytest.importorskip("litellm")
     res = run_demo_workflow(

@@ -17,11 +17,11 @@ Two built-in scenarios:
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import math
 import os
 from pathlib import Path
-import shutil
 import sys
 import time
 from typing import Any
@@ -58,12 +58,26 @@ def stage_builtin_demo_dataset(
 
     Writes both a raw integer count matrix (``demo_counts.tsv``) and an explicit
     ``sample_sheet.csv`` so beginners can inspect how a clean ARIA input folder
-    is structured.
+    is structured. Refuses to write into a non-empty directory, file, or symlink
+    so pre-existing user data is never deleted or overwritten.
     """
-    out_dir = Path(dest_dir).expanduser().resolve()
+    raw_out = Path(dest_dir).expanduser()
+    if raw_out.is_symlink():
+        raise FileExistsError(
+            f"Refusing to stage demo files at symlink destination: {raw_out}. "
+            "Pass a new directory path."
+        )
+    out_dir = raw_out.resolve()
     if out_dir.exists():
-        shutil.rmtree(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+        if not out_dir.is_dir():
+            raise FileExistsError(f"Destination exists and is not a directory: {out_dir}")
+        if any(out_dir.iterdir()):
+            raise FileExistsError(
+                f"Refusing to write demo files into non-empty directory: {out_dir}. "
+                "Pass a new or empty directory so existing files are never modified or deleted."
+            )
+    else:
+        out_dir.mkdir(parents=True, exist_ok=False)
 
     rng = np.random.default_rng(seed)
 
@@ -142,14 +156,14 @@ def stage_builtin_demo_dataset(
     sample_ids = [s for s, _, _ in samples]
 
     counts_path = out_dir / "demo_counts.tsv"
-    with counts_path.open("w", encoding="utf-8") as fh:
+    with counts_path.open("x", encoding="utf-8") as fh:
         fh.write("gene\t" + "\t".join(sample_ids) + "\n")
         for g_idx, gname in enumerate(gene_names):
             row_vals = "\t".join(str(int(v)) for v in counts[g_idx])
             fh.write(f"{gname}\t{row_vals}\n")
 
     sheet_path = out_dir / "sample_sheet.csv"
-    with sheet_path.open("w", encoding="utf-8") as fh:
+    with sheet_path.open("x", encoding="utf-8") as fh:
         fh.write(f"sample_id,condition,{replicate_col}\n")
         for sid, grp, unit in samples:
             fh.write(f"{sid},{grp},{unit}\n")
@@ -270,11 +284,14 @@ def run_demo_workflow(
                 "hint": "Install ARIA's primary RNA science stack with one command: aria setup rna",
             }
 
-    base_dir = (output_dir or (Path.home() / ".aria" / "demos" / scenario)).expanduser().resolve()
-    staged = stage_builtin_demo_dataset(base_dir / "inputs", scenario=scenario)
-    mem_db = base_dir / "demo_memory.sqlite"
-    if mem_db.exists():
-        mem_db.unlink()
+    base_dir = (output_dir or (Path.home() / ".aria" / "demos")).expanduser().resolve()
+    base_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    experiment_id = f"demo-{uuid.uuid4().hex[:8]}"
+    run_dir = base_dir / f"{scenario}_{stamp}_{experiment_id}"
+    run_dir.mkdir(parents=True, exist_ok=False)
+    staged = stage_builtin_demo_dataset(run_dir / "inputs", scenario=scenario)
+    mem_db = run_dir / "demo_memory.sqlite"
 
     sample_sheet = [{"sample_id": sid, **m} for sid, m in staged["sample_metadata"].items()]
     inferred_design = {
@@ -315,7 +332,6 @@ def run_demo_workflow(
         },
     }
 
-    experiment_id = f"demo-{uuid.uuid4().hex[:8]}"
     memory = ARIAMemory(db_path=str(mem_db))
     orchestrator = OrchestratorAgent(memory, llm=None)
 
@@ -416,7 +432,7 @@ def run_demo_workflow(
     capsule_status: str | None = None
     if report_html and Path(report_html).is_file():
         rdir = Path(report_html).parent
-        czip = base_dir / f"{experiment_id}_capsule.zip"
+        czip = run_dir / f"{experiment_id}_capsule.zip"
         write_reproducible_capsule(rdir, czip)
         cver = verify_reproducible_capsule(czip)
         capsule_zip = str(czip)
@@ -432,6 +448,7 @@ def run_demo_workflow(
         "scenario": scenario,
         "experiment_id": experiment_id,
         "elapsed_seconds": round(time.monotonic() - t0, 2),
+        "run_dir": str(run_dir),
         "data_dir": staged["data_dir"],
         "sample_sheet_path": staged["sample_sheet_path"],
         "report_html": report_html,
@@ -466,7 +483,10 @@ def main(argv: list[str] | None = None) -> int:
         "--output-dir",
         type=Path,
         default=None,
-        help="Directory for staged demo inputs and reproducibility capsule.",
+        help=(
+            "Parent directory where a new unique run subfolder will be created "
+            "for staged demo inputs and capsule (existing files are never modified)."
+        ),
     )
     ap.add_argument(
         "--json",
