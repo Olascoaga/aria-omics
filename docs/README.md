@@ -81,5 +81,6 @@ Unpaired, diagonal, or bulk cross-modal integration combinations fail closed at
 ## Releases & changelog
 
 - [Master Changelog (`CHANGELOG.md`)](../CHANGELOG.md)
-- [v4.9.7 Release Notes](release_notes_v4.9.7.md) — **current release**
+- [v4.10.0b1 Release Notes](release_notes_v4.10.0b1.md) — **current beta prerelease**
+- [v4.9.7 Release Notes](release_notes_v4.9.7.md) — **immutable preprint freeze (latest stable)**
 - [Historical Release Archive (`v4.3.12` – `v4.9.6`)](releases/)

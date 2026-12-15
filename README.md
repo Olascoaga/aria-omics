@@ -4,7 +4,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-4.9.7-blue)
+![Version](https://img.shields.io/badge/version-4.10.0b1-blue)
 [![ARIA CI](https://github.com/Olascoaga/aria-omics/actions/workflows/ci.yml/badge.svg)](https://github.com/Olascoaga/aria-omics/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![Platform](https://img.shields.io/badge/platform-linux--64%20%7C%20WSL2-informational)
@@ -50,7 +50,7 @@ General-purpose coding agents (`CodeAct`) routinely improvise statistical tests 
 | **Epistemic Safety** | Mixes real numbers with hallucinated caveats or causal overclaims | **Claim Compiler (`C1–C4`)**: every public number, entity, direction, and associative tier is compiled from `EvidenceCard` + `RunLedger` |
 | **Reproducibility** | Non-deterministic multi-turn loops; expensive to audit | **Fail-closed `DecisionManifest` + `realized_decisions_sha256`**, Zero-LLM replay, `W3C RO-Crate 1.1`, and atomic SHA-256 `capsule.zip` verification |
 
-Every report bundle stamps the package version (**`4.9.7`**), exact Git commit, dirty state, workflow hash, input SHA-256 digests, Conda/PyPI lockfile hashes, and LLM determinism provenance — so package version alone is never treated as a complete reproducibility pin.
+Every report bundle stamps the package version (**`4.10.0b1`**; immutable preprint freeze **`v4.9.7`**), exact Git commit, dirty state, workflow hash, input SHA-256 digests, Conda/PyPI lockfile hashes, and LLM determinism provenance — so package version alone is never treated as a complete reproducibility pin.
 
 ---
 
@@ -324,7 +324,7 @@ aria_<timestamp>_<slug>_<id>/
 | **Public Atlas Vignettes** | [14 Reproducible Public Vignettes](docs/vignettes/README.md) (`Bulk RNA`, `scRNA`, `scATAC`, `Bulk ATAC + TOBIAS`, `ChIP`, `CUT&RUN`, `CUT&TAG`, `Hi-C`, `Paired Multiome`, `Cross-Modal`, `Cross-Model`, `Benchmarks`, `SEQC QC / CP 2.5`) |
 | **Architecture & Governance** | [Architecture Overview](docs/architecture/overview.md) · [Code Dependency Graph](docs/architecture/code_graph.md) · [Reporting & Claim Governance](docs/architecture/reporting_and_outputs.md) · [Biological Synthesis](docs/architecture/biological_synthesis.md) · [HypothesisAgent Quarantine](docs/architecture/hypothesis_agent.md) |
 | **Validation & Benchmarks** | [Validation Status](docs/validation_status.md) · [Preprint-v1 Evidence Freeze](docs/architecture/preprint_freeze_v1.md) · [Benchmark Hub](docs/benchmark_results/README.md) · [External Benchmarks (`v4.9.0`)](docs/benchmark_results/external_benchmarks_v49/README.md) |
-| **Workflow Guides & Releases** | [Bulk RNA](docs/workflows/bulk_rna.md) · [scRNA](docs/workflows/scrna.md) · [Pseudobulk](docs/workflows/pseudobulk_scrna.md) · [Chromatin](docs/workflows/chromatin_roadmap.md) · [Paired Multiome](docs/workflows/integration_roadmap.md) · [Changelog](CHANGELOG.md) · [v4.9.7 Release Notes](docs/release_notes_v4.9.7.md) |
+| **Workflow Guides & Releases** | [Bulk RNA](docs/workflows/bulk_rna.md) · [scRNA](docs/workflows/scrna.md) · [Pseudobulk](docs/workflows/pseudobulk_scrna.md) · [Chromatin](docs/workflows/chromatin_roadmap.md) · [Paired Multiome](docs/workflows/integration_roadmap.md) · [Changelog](CHANGELOG.md) · [v4.10.0b1 Release Notes](docs/release_notes_v4.10.0b1.md) · [v4.9.7 Release Notes](docs/release_notes_v4.9.7.md) |
 
 ---
 
@@ -340,7 +340,7 @@ python -m pytest -q \
   tests/test_registry_integrity.py
 ```
 
-Consult [`docs/architecture/code_graph.md`](docs/architecture/code_graph.md) before modifying shared paths. Note that [`docs/benchmark_results/preprint_v1/`](docs/benchmark_results/preprint_v1/inventory.json) binds receipts to the clean indexed Git tree (`v4.9.7` is the current package release), so any tracked code or documentation edit requires refreshing machine freeze receipts before cutting a frozen preprint snapshot.
+Consult [`docs/architecture/code_graph.md`](docs/architecture/code_graph.md) before modifying shared paths. Note that [`docs/benchmark_results/preprint_v1/`](docs/benchmark_results/preprint_v1/inventory.json) binds receipts to the clean indexed Git tree (`v4.9.7` is the immutable preprint freeze tag; `v4.10.0b1` is the current prerelease), so any tracked code or documentation edit requires refreshing machine freeze receipts before cutting a frozen preprint snapshot.
 
 ---
 

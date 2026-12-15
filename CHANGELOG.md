@@ -8,7 +8,21 @@ current `main`.
 
 ---
 
-## [v4.9.7] — 2026-11-26 (Current Release)
+## [v4.10.0b1] — 2026-12-15 (Beta Prerelease)
+
+Full release notes: [`docs/release_notes_v4.10.0b1.md`](docs/release_notes_v4.10.0b1.md)
+
+### Highlights
+- **Adoption UX safety, `aria web` hardening, and lean bulk Docker image — analytical core identical to `v4.9.7`.**
+  - `aria/scripts/`, `aria/utils/stage_manifest.py`, and `docs/benchmark_results/preprint_v1/human/*.csv` have zero diff relative to the immutable `v4.9.7` preprint freeze tag (`451642d`).
+  - Added onboarding commands (`aria init`, non-destructive `aria demo [--pseudorep]`, and local `aria web`), then removed all silent design defaults in `aria web` (no condition guessing, no silent `donor_id = sample_id` filling, no preselected contrasts, explicit modality allowlist, explicit exclusion reasons, and atomic `O_EXCL` sample-sheet writes).
+  - Hardened `aria web` with bounded raw-binary streaming uploads, server-minted upload session IDs, HTML escaping, per-run session token auth, `Host`/`Origin`/`Referer`/CSRF checks, and strict `CSP` / security headers.
+  - Added lean `docker/Dockerfile.bulk` (`envs/aria-bulk-env.yml`, fail-closed `ARIA_IMAGE_KIND=bulk` dispatch), fixed missing core dependencies in `docker/Dockerfile.rna` with conda version constraints, added `aria --version`, bound `docker-compose.yml` strictly to `127.0.0.1:8765`, and updated `.github/workflows/publish-docker.yml` to build and smoke-test `:bulk` before pushing.
+  - Added deterministic `v4.9.7` core equivalence regression guard (`tests/test_v497_core_equivalence_p0.py`).
+
+---
+
+## [v4.9.7] — 2026-11-26 (Preprint Freeze — Latest Stable)
 
 Full release notes: [`docs/release_notes_v4.9.7.md`](docs/release_notes_v4.9.7.md)
 

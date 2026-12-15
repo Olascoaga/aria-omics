@@ -31,7 +31,7 @@ workstations, use the Docker container path above.
 ## Choose the snapshot first
 
 ARIA's package version and source revision are separate reproducibility fields.
-The current package version is `4.9.7` (latest release tag `v4.9.7`; previous minor baseline `v4.9.0`).
+The current package version is `4.10.0b1` (prerelease tag `v4.10.0b1`; immutable preprint freeze / latest stable tag `v4.9.7`; previous minor baseline `v4.9.0`).
 
 ```bash
 git clone https://github.com/Olascoaga/aria-omics.git
