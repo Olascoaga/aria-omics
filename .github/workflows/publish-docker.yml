@@ -35,6 +35,9 @@ jobs:
     name: Build, smoke-test & publish bulk image (linux/amd64)
     if: github.event_name == 'push' || inputs.images == 'bulk' || inputs.images == 'both'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -53,18 +56,25 @@ jobs:
 
       - name: Build common base image (linux/amd64)
         run: |
-          docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:publish \
+          # Disable BuildKit SLSA/SBOM attestation manifests so Docker's containerd
+          # store emits a single clean linux/amd64 manifest (avoids GHCR denied
+          # errors from concurrent untagged attestation + index manifest pushes).
+          docker build --platform=linux/amd64 --provenance=false --sbom=false \
+            -f docker/Dockerfile.base -t aria-base:publish \
             --build-arg ARIA_IMAGE_REVISION="${GITHUB_SHA}" .
 
       - name: Build lean bulk RNA image (linux/amd64)
         run: |
           REPO="${{ steps.meta.outputs.repo }}"
           VER="${{ steps.meta.outputs.version_tag }}"
-          docker build --platform=linux/amd64 -f docker/Dockerfile.bulk \
+          docker build --platform=linux/amd64 --provenance=false --sbom=false \
+            -f docker/Dockerfile.bulk \
             --build-arg ARIA_BASE_IMAGE=aria-base:publish \
             --build-arg ARIA_IMAGE_ENV_SHA="${{ steps.meta.outputs.env_sha }}" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             -t "${REPO}:bulk" \
             -t "${REPO}:bulk-${VER}" .
+          docker image ls "${REPO}:bulk"
 
       - name: Smoke-test bulk image before push
         run: |
@@ -99,15 +109,29 @@ jobs:
 
       - name: Push verified bulk image tags (linux/amd64)
         run: |
+          set -euo pipefail
           REPO="${{ steps.meta.outputs.repo }}"
           VER="${{ steps.meta.outputs.version_tag }}"
-          docker push "${REPO}:bulk"
-          docker push "${REPO}:bulk-${VER}"
+          for tag in "${REPO}:bulk" "${REPO}:bulk-${VER}"; do
+            for attempt in 1 2 3; do
+              if docker push "${tag}"; then
+                break
+              fi
+              if [ "${attempt}" -eq 3 ]; then
+                echo "Failed to push ${tag} after 3 attempts" >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          done
 
   publish-rna-image:
     name: Build, smoke-test & publish RNA image (linux/amd64)
     if: github.event_name == 'push' || inputs.images == 'rna' || inputs.images == 'both'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -126,19 +150,23 @@ jobs:
 
       - name: Build common base image (linux/amd64)
         run: |
-          docker build --platform=linux/amd64 -f docker/Dockerfile.base -t aria-base:publish \
+          docker build --platform=linux/amd64 --provenance=false --sbom=false \
+            -f docker/Dockerfile.base -t aria-base:publish \
             --build-arg ARIA_IMAGE_REVISION="${GITHUB_SHA}" .
 
       - name: Build full RNA image (linux/amd64)
         run: |
           REPO="${{ steps.meta.outputs.repo }}"
           VER="${{ steps.meta.outputs.version_tag }}"
-          docker build --platform=linux/amd64 -f docker/Dockerfile.rna \
+          docker build --platform=linux/amd64 --provenance=false --sbom=false \
+            -f docker/Dockerfile.rna \
             --build-arg ARIA_BASE_IMAGE=aria-base:publish \
             --build-arg ARIA_IMAGE_ENV_SHA="${{ steps.meta.outputs.env_sha }}" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             -t "${REPO}:rna" \
             -t "${REPO}:rna-${VER}" \
             -t "${REPO}:latest" .
+          docker image ls "${REPO}:rna"
 
       - name: Smoke-test RNA image before push
         run: |
@@ -159,8 +187,18 @@ jobs:
 
       - name: Push verified RNA image tags (linux/amd64)
         run: |
+          set -euo pipefail
           REPO="${{ steps.meta.outputs.repo }}"
           VER="${{ steps.meta.outputs.version_tag }}"
-          docker push "${REPO}:rna"
-          docker push "${REPO}:rna-${VER}"
-          docker push "${REPO}:latest"
+          for tag in "${REPO}:rna" "${REPO}:rna-${VER}" "${REPO}:latest"; do
+            for attempt in 1 2 3; do
+              if docker push "${tag}"; then
+                break
+              fi
+              if [ "${attempt}" -eq 3 ]; then
+                echo "Failed to push ${tag} after 3 attempts" >&2
+                exit 1
+              fi
+              sleep 5
+            done
+          done
